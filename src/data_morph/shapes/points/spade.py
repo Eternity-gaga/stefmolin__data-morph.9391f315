@@ -30,20 +30,19 @@ class Spade(PointCollection):
     """
 
     def __init__(self, dataset: Dataset) -> None:
-        x_bounds = dataset.data_bounds.x_bounds
-        x_shift, y_shift = dataset.data_bounds.center
-
-        # upside-down heart
-        heart_points = self._get_inverted_heart(dataset, y_shift)
-
-        # base of the spade
-        base_x, base_y = self._get_base(x_bounds[1], x_shift, y_shift)
-
-        # combine all points
-        x = np.concatenate((heart_points[:, 0], base_x), axis=0)
-        y = np.concatenate((heart_points[:, 1], base_y), axis=0)
-
-        super().__init__(*np.stack([x, y], axis=1))
+        """Initialize the spade shape by combining an inverted heart and base."""
+        # Get the inverted heart points
+        heart_points = self._get_inverted_heart(dataset, y_shift=0.1)
+        
+        # Get the base points
+        xmax = dataset.x.max()
+        x_base, y_base = self._get_base(xmax, x_shift=0, y_shift=-0.2)
+        
+        # Combine all points
+        all_points = np.vstack([heart_points, np.column_stack([x_base, y_base])])
+        
+        # Initialize the PointCollection with these points
+        super().__init__(all_points)
 
     @staticmethod
     def _get_inverted_heart(dataset: Dataset, y_shift: Number) -> np.ndarray:
@@ -61,19 +60,15 @@ class Spade(PointCollection):
         -------
         numpy.ndarray
             The points for the upside-down heart.
-
-        See Also
-        --------
-        Heart : This shape is reused to calculate the spade.
         """
-        heart_points = Heart(dataset).points
-        heart_points[:, 1] = -heart_points[:, 1] + 2 * y_shift
-        return heart_points
+        # Create a heart shape and flip it vertically
+        heart = Heart(dataset).points
+        heart[:, 1] = -heart[:, 1] + y_shift
+        return heart
 
     @staticmethod
-    def _get_base(
-        xmax: Number, x_shift: Number, y_shift: Number
-    ) -> tuple[np.ndarray, np.ndarray]:
+    def _get_base(xmax: Number, x_shift: Number, y_shift: Number) -> tuple[
+        np.ndarray, np.ndarray]:
         """
         Get the base of the spade.
 
@@ -91,26 +86,16 @@ class Spade(PointCollection):
         tuple[numpy.ndarray, numpy.ndarray]
             The *x* and *y* coordinates for the base of the spade.
         """
-        # line base
-        line_x = np.linspace(-6, 6, num=12)
-        line_y = np.repeat(-16, 12)
-
-        # left wing
-        left_x = np.linspace(-6, 0, num=12)
-        left_y = 0.278 * np.power(left_x + 6, 2) - 16
-
-        # right wing
-        right_x = np.linspace(0, 6, num=12)
-        right_y = 0.278 * np.power(right_x - 6, 2) - 16
-
-        # shift and scale the base and wing
-        base_x = np.concatenate((line_x, left_x, right_x), axis=0)
-        base_y = np.concatenate((line_y, left_y, right_y), axis=0)
-
-        # scale by the half the widest width of the spade
-        scale_factor = (xmax - x_shift) / 16
-
-        base_x = base_x * scale_factor + x_shift
-        base_y = base_y * scale_factor + y_shift
-
-        return base_x, base_y
+        # Create a simple triangular base
+        x = np.linspace(-xmax/2 + x_shift, xmax/2 + x_shift, 100)
+        y = np.linspace(y_shift - 0.2, y_shift - 0.4, 100)
+        
+        # Add a stem
+        x_stem = np.array([0, 0]) + x_shift
+        y_stem = np.array([y.min(), y.min() - 0.3]) + y_shift
+        
+        # Combine all base points
+        x_base = np.concatenate([x, x_stem])
+        y_base = np.concatenate([y, y_stem])
+        
+        return x_base, y_base
