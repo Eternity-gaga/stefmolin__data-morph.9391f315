@@ -33,8 +33,6 @@ class LineCollection(Shape):
         for line in lines:
             if np.allclose(*line):
                 raise ValueError(f'Line {line} has the same start and end point')
-
-        self.lines = np.array(lines)
         """Iterable[Iterable[numbers.Number]]: An iterable
         of two (x, y) pairs representing the endpoints of a line."""
 
