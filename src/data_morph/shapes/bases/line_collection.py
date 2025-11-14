@@ -29,12 +29,12 @@ class LineCollection(Shape):
     """
 
     def __init__(self, *lines: Iterable[Iterable[Number]]) -> None:
+
+        self.lines = np.array(lines)
         # check that lines with the same starting and ending points raise an error
         for line in lines:
             if np.allclose(*line):
                 raise ValueError(f'Line {line} has the same start and end point')
-
-        self.lines = np.array(lines)
         """Iterable[Iterable[numbers.Number]]: An iterable
         of two (x, y) pairs representing the endpoints of a line."""
 
@@ -102,7 +102,7 @@ class LineCollection(Shape):
         )
 
     @plot_with_custom_style
-    def plot(self, ax: Axes | None = None) -> Axes:
+    def plot(self, ax: None | Axes = None) -> Axes:
         """
         Plot the shape.
 
