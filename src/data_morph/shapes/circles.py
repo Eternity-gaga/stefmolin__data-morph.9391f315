@@ -40,12 +40,11 @@ class Circle(Shape):
         The radius of the circle.
     """
 
-    def __init__(self, dataset: Dataset, radius: Number | None = None) -> None:
-        self.center: np.ndarray = dataset.data[['x', 'y']].mean().to_numpy()
-        """numpy.ndarray: The (x, y) coordinates of the circle's center."""
-
-        self.radius: Number = radius or dataset.data[['x', 'y']].std().mean() * 1.5
-        """numbers.Number: The radius of the circle."""
+    def __init__(self, dataset: Dataset, radius: (Number | None)=None) ->None:
+        """TODO: Implement this function"""
+        super().__init__(dataset)
+        self.center = dataset.data.mean().values
+        self.radius = float(radius if radius is not None else dataset.data.std().mean() * 2)
 
     def __repr__(self) -> str:
         x, y = self.center
