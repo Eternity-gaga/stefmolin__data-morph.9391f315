@@ -461,7 +461,7 @@ class DataMorpher:
             frame: int, *, min_value: Number, max_value: Number
         ) -> Number:  # numpydoc ignore=PR01,RT01
             """Determine the next value with tweening."""
-            return (max_value - min_value) * ease_in_out_quadratic(
+            return max_value * ease_in_out_quadratic(
                 (iterations - frame) / iterations
             ) + min_value
 
