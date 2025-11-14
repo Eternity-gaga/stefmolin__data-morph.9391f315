@@ -32,7 +32,7 @@ class Shape(ABC):
         """
         return cls.name or cls.__name__.lower()
 
-    def __repr__(self) -> str:
+    def __repr__(self) ->str:
         """
         Return string representation of the shape.
 
@@ -41,6 +41,7 @@ class Shape(ABC):
         str
             The unambiguous string representation of the shape.
         """
+        """TODO: Implement this function"""
         return self._recursive_repr()
 
     def __str__(self) -> str:
