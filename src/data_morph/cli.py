@@ -222,8 +222,6 @@ def main(argv: Sequence[str] | None = None) -> None:
         the command line.
     """
 
-    args = generate_parser().parse_args(argv)
-
     target_shapes = (
         ShapeFactory.AVAILABLE_SHAPES
         if args.target_shape == 'all' or 'all' in args.target_shape
@@ -234,6 +232,8 @@ def main(argv: Sequence[str] | None = None) -> None:
             'No valid target shapes were provided. Valid options are '
             f"""'{"', '".join(ShapeFactory.AVAILABLE_SHAPES)}'."""
         )
+
+    args = generate_parser().parse_args(argv)
 
     for start_shape in args.start_shape:
         dataset = DataLoader.load_dataset(start_shape, scale=args.scale)
