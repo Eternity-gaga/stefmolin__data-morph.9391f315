@@ -26,156 +26,55 @@ class BoundingBox:
         their settings are used.
     """
 
-    def __init__(
-        self,
-        x_bounds: Interval | Iterable[Number],
-        y_bounds: Interval | Iterable[Number],
-        inclusive: Iterable[bool] = False,
-    ) -> None:
-        if x_bounds is None or y_bounds is None:
-            raise ValueError('BoundingBox requires bounds for both dimensions.')
-
-        if isinstance(inclusive, bool):
-            inclusive = [inclusive] * 2
-        if not (
-            isinstance(inclusive, (tuple, list))
-            and len(inclusive) == 2
-            and all(isinstance(x, bool) for x in inclusive)
-        ):
-            raise ValueError(
-                'inclusive must be an iterable of 2 Boolean values'
-                ' or a single Boolean value'
-            )
-
-        self.x_bounds = (
-            x_bounds.clone()
-            if isinstance(x_bounds, Interval)
-            else Interval(x_bounds, inclusive[0])
-        )
-        """Interval: The bounds for the x direction."""
-
-        self.y_bounds = (
-            y_bounds.clone()
-            if isinstance(y_bounds, Interval)
-            else Interval(y_bounds, inclusive[1])
-        )
-        """Interval: The bounds for the y direction."""
+    def __init__(self, x_bounds: (Interval | Iterable[Number]), y_bounds: (
+        Interval | Iterable[Number]), inclusive: Iterable[bool]=False) -> None:
+        if not isinstance(x_bounds, Interval):
+            x_bounds = Interval(x_bounds, inclusive=inclusive)
+        if not isinstance(y_bounds, Interval):
+            y_bounds = Interval(y_bounds, inclusive=inclusive)
+        self._x_bounds = x_bounds
+        self._y_bounds = y_bounds
 
     def __contains__(self, value: Iterable[Number]) -> bool:
-        """
-        Add support for using the ``in`` operator to check whether
-        a two-dimensional point is in the bounding box.
-
-        Parameters
-        ----------
-        value : Iterable[numbers.Number]
-            A two-dimensional point.
-
-        Returns
-        -------
-        bool
-            Whether ``value`` is contained in the bounding box.
-        """
-        x, y = _validate_2d(value, 'input')
-        return x in self.x_bounds and y in self.y_bounds
+        _validate_2d(value)
+        return value[0] in self._x_bounds and value[1] in self._y_bounds
 
     def __eq__(self, other: BoundingBox) -> bool:
-        """
-        Check whether two :class:`.BoundingBox` objects are equivalent.
-
-        Parameters
-        ----------
-        other : BoundingBox
-            A :class:`.BoundingBox` object.
-
-        Returns
-        -------
-        bool
-            Whether the two :class:`.BoundingBox` objects are equivalent.
-        """
         if not isinstance(other, BoundingBox):
-            raise TypeError('Equality is only defined between BoundingBox objects.')
-        return self.x_bounds == other.x_bounds and self.y_bounds == other.y_bounds
+            return False
+        return self._x_bounds == other._x_bounds and self._y_bounds == other._y_bounds
 
     def __repr__(self) -> str:
-        return f'<BoundingBox>\n  x={self.x_bounds}\n  y={self.y_bounds}'
+        return f"BoundingBox(x_bounds={self._x_bounds}, y_bounds={self._y_bounds})"
 
-    def adjust_bounds(self, x: Number | None = None, y: Number | None = None) -> None:
-        """
-        Adjust bounding box range.
-
-        Parameters
-        ----------
-        x : numbers.Number, optional
-            The amount to change the x bound range by (half will be applied to each end).
-        y : numbers.Number, optional
-            The amount to change the y bound range by (half will be applied to each end).
-
-        See Also
-        --------
-        :meth:`.Interval.adjust_bounds` : Method that performs the adjustment.
-        """
-        if x:
-            self.x_bounds.adjust_bounds(x)
-        if y:
-            self.y_bounds.adjust_bounds(y)
+    def adjust_bounds(self, x: (Number | None)=None, y: (Number | None)=None) -> None:
+        if x is not None:
+            self._x_bounds.adjust_bounds(x)
+        if y is not None:
+            self._y_bounds.adjust_bounds(y)
 
     def align_aspect_ratio(self) -> None:
-        """Align the aspect ratio to 1:1."""
-        x_range, y_range = self.range
-        diff = x_range - y_range
-        if diff < 0:
-            self.adjust_bounds(x=-diff)
-        elif diff > 0:
-            self.adjust_bounds(y=diff)
+        ratio = self.aspect_ratio
+        if ratio > 1:
+            # x range is larger, expand y
+            adjustment = (self._x_bounds.range - self._y_bounds.range) / 2
+            self._y_bounds.adjust_bounds(adjustment * 2)
+        elif ratio < 1:
+            # y range is larger, expand x
+            adjustment = (self._y_bounds.range - self._x_bounds.range) / 2
+            self._x_bounds.adjust_bounds(adjustment * 2)
 
     @property
     def aspect_ratio(self) -> Number:
-        """
-        Calculate the aspect ratio of the bounding box.
-
-        Returns
-        -------
-        numbers.Number
-            The range in the x direction divided by the range in the y direction.
-        """
-        x_range, y_range = self.range
-        return x_range / y_range
+        return self._x_bounds.range / self._y_bounds.range
 
     def clone(self) -> BoundingBox:
-        """
-        Clone this instance.
-
-        Returns
-        -------
-        BoundingBox
-            A new :class:`.BoundingBox` instance with the same bounds.
-        """
-        return BoundingBox(
-            self.x_bounds.clone(),
-            self.y_bounds.clone(),
-        )
+        return BoundingBox(self._x_bounds.clone(), self._y_bounds.clone())
 
     @property
     def range(self) -> Iterable[Number]:
-        """
-        Calculate the range (width) of the bounding box in each direction.
-
-        Returns
-        -------
-        Iterable[numbers.Number]
-            The range covered by the x and y bounds, respectively.
-        """
-        return self.x_bounds.range, self.y_bounds.range
+        return (self._x_bounds.range, self._y_bounds.range)
 
     @property
     def center(self) -> Iterable[Number]:
-        """
-        Calculate the center of the bounding box.
-
-        Returns
-        -------
-        Iterable[numbers.Number]
-            The center of the x and y bounds, respectively.
-        """
-        return self.x_bounds.center, self.y_bounds.center
+        return (self._x_bounds.center, self._y_bounds.center)
