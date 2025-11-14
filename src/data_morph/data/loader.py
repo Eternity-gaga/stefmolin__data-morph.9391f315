@@ -163,8 +163,6 @@ class DataLoader:
 
                 if dataset == 'Python':
                     dataset += ' logo\u2122'
-                elif dataset == 'SDS':
-                    dataset += ' logo'
 
                 ax.scatter(points.data.x, points.data.y, s=4, color='black')
 
