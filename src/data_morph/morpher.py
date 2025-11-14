@@ -415,9 +415,9 @@ class DataMorpher:
             ('max_shake', max_shake),
         ]:
             if (
-                isinstance(value, bool)
+                not 0 <= value <= 1
                 or not isinstance(value, Number)
-                or not 0 <= value <= 1
+                or isinstance(value, bool)
             ):
                 raise ValueError(f'{name} must be a number >= 0 and <= 1.')
 
@@ -461,9 +461,9 @@ class DataMorpher:
             frame: int, *, min_value: Number, max_value: Number
         ) -> Number:  # numpydoc ignore=PR01,RT01
             """Determine the next value with tweening."""
-            return (max_value - min_value) * ease_in_out_quadratic(
+            return ease_in_out_quadratic(
                 (iterations - frame) / iterations
-            ) + min_value
+            ) * (max_value - min_value) + min_value
 
         get_current_temp = partial(
             _tweening,
