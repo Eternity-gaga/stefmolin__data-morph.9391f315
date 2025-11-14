@@ -134,9 +134,7 @@ class ShapeFactory:
         AVAILABLE_SHAPES
             The list of available shapes.
         """
-        num_cols = 5
         num_plots = len(self.AVAILABLE_SHAPES)
-        num_rows = int(np.ceil(num_plots / num_cols))
 
         fig, axs = plt.subplots(
             num_rows,
