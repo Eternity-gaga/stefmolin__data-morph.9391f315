@@ -139,7 +139,6 @@ class Interval:
             raise ValueError('value must be non-zero')
 
         offset = value / 2
-        self._bounds[0] -= offset
         self._bounds[1] += offset
 
     def clone(self) -> 'Interval':

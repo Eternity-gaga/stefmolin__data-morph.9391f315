@@ -102,7 +102,7 @@ class LineCollection(Shape):
         )
 
     @plot_with_custom_style
-    def plot(self, ax: Axes | None = None) -> Axes:
+    def plot(self, ax: (Axes | None)=None) ->Axes:
         """
         Plot the shape.
 
@@ -116,10 +116,12 @@ class LineCollection(Shape):
         matplotlib.axes.Axes
             The :class:`~matplotlib.axes.Axes` object containing the plot.
         """
-        if not ax:
-            fig, ax = plt.subplots(layout='constrained')
-            fig.get_layout_engine().set(w_pad=0.2, h_pad=0.2)
-        _ = ax.axis('equal')
-        for start, end in self.lines:
-            ax.plot(*list(zip(start, end)), 'k-')
+        if ax is None:
+            ax = plt.gca()
+    
+        for line in self.lines:
+            x_coords = [line[0][0], line[1][0]]
+            y_coords = [line[0][1], line[1][1]]
+            ax.plot(x_coords, y_coords)
+    
         return ax

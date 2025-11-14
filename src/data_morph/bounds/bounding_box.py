@@ -123,7 +123,7 @@ class BoundingBox:
     def align_aspect_ratio(self) -> None:
         """Align the aspect ratio to 1:1."""
         x_range, y_range = self.range
-        diff = x_range - y_range
+        diff = y_range - x_range
         if diff < 0:
             self.adjust_bounds(x=-diff)
         elif diff > 0:
