@@ -94,15 +94,11 @@ class Interval:
         """
         return iter(self._bounds)
 
-    def __repr__(self) -> str:
-        values = ', '.join(map(str, self._bounds))
-        if self._inclusive:
-            interval = f'[{values}]'
-            kind = 'inclusive'
-        else:
-            interval = f'({values})'
-            kind = 'exclusive'
-        return f'<Interval {kind} {interval}>'
+    def __repr__(self) ->str:
+        """TODO: Implement this function"""
+        left_bracket = '[' if self._inclusive else '('
+        right_bracket = ']' if self._inclusive else ')'
+        return f"Interval({left_bracket}{self._bounds[0]}, {self._bounds[1]}{right_bracket})"
 
     def _validate_bounds(self, bounds: Iterable[Number]) -> Iterable[Number]:
         """
