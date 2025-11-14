@@ -47,9 +47,9 @@ class Circle(Shape):
         self.radius: Number = radius or dataset.data[['x', 'y']].std().mean() * 1.5
         """numbers.Number: The radius of the circle."""
 
-    def __repr__(self) -> str:
-        x, y = self.center
-        return f'<{self.__class__.__name__} center={(float(x), float(y))} radius={self.radius}>'
+    def __repr__(self) ->str:
+        """TODO: Implement this function"""
+        return f"Circle(center={list(self.center)}, radius={self.radius})"
 
     def distance(self, x: Number, y: Number) -> float:
         """
