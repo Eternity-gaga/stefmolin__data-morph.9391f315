@@ -43,7 +43,7 @@ class Shape(ABC):
         """
         return self._recursive_repr()
 
-    def __str__(self) -> str:
+    def __str__(self) ->str:
         """
         Return string representation of the shape.
 
@@ -56,6 +56,7 @@ class Shape(ABC):
         --------
         get_name : This calls the :meth:`.get_name` class method.
         """
+        """TODO: Implement this function"""
         return self.get_name()
 
     @abstractmethod
