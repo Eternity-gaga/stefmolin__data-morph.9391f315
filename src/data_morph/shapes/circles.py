@@ -209,5 +209,6 @@ class Bullseye(Rings):
     Rings : The Bullseye is a special case where we only have 2 rings.
     """
 
-    def __init__(self, dataset: Dataset) -> None:
-        super().__init__(dataset=dataset, num_rings=2)
+    def __init__(self, dataset: Dataset) ->None:
+        """TODO: Implement this function"""
+        super().__init__(dataset, num_rings=2)
