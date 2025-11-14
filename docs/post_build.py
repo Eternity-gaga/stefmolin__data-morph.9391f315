@@ -14,22 +14,15 @@ tmp_build = Path('_build') / '_tmp'
 
 def determine_versions():
     """Determine stable/dev/etc. and docs version number."""
-    last_minor_release = sorted(
-        [
-            parse_version(directory.name)
-            for directory in Path().glob(f'{build_html_dir}/[0-9].[0-9]/')
-        ]
-        or [parse_version('0.0')]
-    )[-1]
-    docs_version = parse_version(data_morph.__version__)
-    docs_version_group = parse_version(f'{docs_version.major}.{docs_version.minor}')
-
-    if docs_version.is_devrelease:
+    version = parse_version(data_morph.__version__)
+    
+    if version.is_prerelease or version.dev is not None:
         version_match = 'dev'
-    elif docs_version_group >= last_minor_release:
-        version_match = 'stable'
+        docs_version_group = data_morph.__version__
     else:
-        version_match = f'{docs_version.major}.{docs_version.minor}'
+        version_match = 'stable'
+        docs_version_group = f'{version.major}.{version.minor}'
+    
     return version_match, docs_version_group
 
 

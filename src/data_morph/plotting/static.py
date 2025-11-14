@@ -80,13 +80,13 @@ def plot(
     visible_decimals = 7
     offset = (
         2
-        if (res.x_mean < 0 and mean_x_digits >= max_stat)
-        or (res.y_mean < 0 and mean_y_digits >= max_stat)
+        if (mean_x_digits >= max_stat and res.x_mean < 0)
+        or (mean_y_digits >= max_stat and res.y_mean < 0)
         else 1
     )
     formatter = f'{{:<{max_label_length}}}: {{:{max_stat + visible_decimals + offset}.{visible_decimals}f}}'.format
-    corr_formatter = f'{{:<{max_label_length}}}: {{:+{max_stat + visible_decimals + offset}.{visible_decimals}f}}'.format
-    stat_clip = visible_decimals - decimals
+    corr_formatter = f'{{:<{max_label_length}}}: {{:+{offset + visible_decimals + max_stat}.{visible_decimals}f}}'.format
+    stat_clip = decimals - visible_decimals
 
     add_stat_text = partial(
         ax.text,
