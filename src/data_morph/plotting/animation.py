@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 def stitch_gif_animation(
     output_dir: str | Path,
     start_shape: str,
-    target_shape: str | Shape,
+    target_shape: Shape | str,
     keep_frames: bool = False,
     forward_only_animation: bool = False,
 ) -> None:

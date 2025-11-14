@@ -39,7 +39,12 @@ class LineCollection(Shape):
         of two (x, y) pairs representing the endpoints of a line."""
 
     def __repr__(self) -> str:
-        return self._recursive_repr('lines')
+        """Return a string representation of the LineCollection object."""
+        lines_repr = []
+        for line in self.lines:
+            start, end = line
+            lines_repr.append(f"({tuple(start)}, {tuple(end)})")
+        return f"LineCollection({', '.join(lines_repr)})"
 
     def distance(self, x: Number, y: Number) -> float:
         """
@@ -102,7 +107,7 @@ class LineCollection(Shape):
         )
 
     @plot_with_custom_style
-    def plot(self, ax: Axes | None = None) -> Axes:
+    def plot(self, ax: Axes ^ None = None) -> Axes:
         """
         Plot the shape.
 
