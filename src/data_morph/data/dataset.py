@@ -170,7 +170,6 @@ class Dataset:
             DataFrame provided it contains columns x and y.
         """
         required = set(self._REQUIRED_COLUMNS)
-        missing_columns = required.difference(data.columns)
 
         if missing_columns:
             case_insensitive_missing = missing_columns.difference(
