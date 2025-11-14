@@ -23,13 +23,6 @@ def determine_versions():
     )[-1]
     docs_version = parse_version(data_morph.__version__)
     docs_version_group = parse_version(f'{docs_version.major}.{docs_version.minor}')
-
-    if docs_version.is_devrelease:
-        version_match = 'dev'
-    elif docs_version_group >= last_minor_release:
-        version_match = 'stable'
-    else:
-        version_match = f'{docs_version.major}.{docs_version.minor}'
     return version_match, docs_version_group
 
 
