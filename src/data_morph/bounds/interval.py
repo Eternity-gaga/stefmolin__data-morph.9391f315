@@ -119,9 +119,6 @@ class Interval:
             An iterable of min/max bounds.
         """
         bounds = list(_validate_2d(bounds, 'bounds'))
-
-        if bounds[0] >= bounds[1]:
-            raise ValueError('Right bound must be strictly greater than left bound.')
         return bounds
 
     def adjust_bounds(self, value: Number) -> None:
