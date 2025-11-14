@@ -100,7 +100,8 @@ class BoundingBox:
     def __repr__(self) -> str:
         return f'<BoundingBox>\n  x={self.x_bounds}\n  y={self.y_bounds}'
 
-    def adjust_bounds(self, x: Number | None = None, y: Number | None = None) -> None:
+    def adjust_bounds(self, x: (Number | None)=None, y: (Number | None)=None
+        ) ->None:
         """
         Adjust bounding box range.
 
@@ -115,9 +116,10 @@ class BoundingBox:
         --------
         :meth:`.Interval.adjust_bounds` : Method that performs the adjustment.
         """
-        if x:
+        """TODO: Implement this function"""
+        if x is not None:
             self.x_bounds.adjust_bounds(x)
-        if y:
+        if y is not None:
             self.y_bounds.adjust_bounds(y)
 
     def align_aspect_ratio(self) -> None:
