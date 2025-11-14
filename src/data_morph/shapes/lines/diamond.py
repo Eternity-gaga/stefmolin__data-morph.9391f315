@@ -25,16 +25,27 @@ class Diamond(LineCollection):
         The starting dataset to morph into other shapes.
     """
 
-    def __init__(self, dataset: Dataset) -> None:
-        xmin, xmax = dataset.data.x.quantile([0.05, 0.95])
-        ymin, ymax = dataset.data.y.quantile([0.05, 0.95])
-
-        xmid = (xmax + xmin) / 2
-        ymid = (ymax + ymin) / 2
-
-        super().__init__(
-            [[xmin, ymid], [xmid, ymax]],
-            [[xmid, ymax], [xmax, ymid]],
-            [[xmax, ymid], [xmid, ymin]],
-            [[xmid, ymin], [xmin, ymid]],
-        )
+    def __init__(self, dataset: Dataset) ->None:
+        """TODO: Implement this function"""
+        x_min, x_max = dataset.bounds.x
+        y_min, y_max = dataset.bounds.y
+    
+        center_x = (x_min + x_max) / 2
+        center_y = (y_min + y_max) / 2
+    
+        width = x_max - x_min
+        height = y_max - y_min
+    
+        top = (center_x, center_y + height/2)
+        right = (center_x + width/2, center_y)
+        bottom = (center_x, center_y - height/2)
+        left = (center_x - width/2, center_y)
+    
+        lines = [
+            [top, right],
+            [right, bottom],
+            [bottom, left],
+            [left, top],
+        ]
+    
+        super().__init__(lines)

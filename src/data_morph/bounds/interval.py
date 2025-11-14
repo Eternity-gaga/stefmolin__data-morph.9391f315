@@ -154,7 +154,7 @@ class Interval:
         return Interval(self._bounds[:], self._inclusive)
 
     @property
-    def range(self) -> Number:
+    def range(self) ->Number:
         """
         Calculate the range (width) of the interval.
 
@@ -163,7 +163,7 @@ class Interval:
         numbers.Number
             The range covered by the interval.
         """
-        return abs(self._bounds[1] - self._bounds[0])
+        return self._bounds[1] - self._bounds[0]
 
     @property
     def center(self) -> Number:
