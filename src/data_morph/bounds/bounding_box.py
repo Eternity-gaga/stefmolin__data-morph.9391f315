@@ -98,7 +98,8 @@ class BoundingBox:
         return self.x_bounds == other.x_bounds and self.y_bounds == other.y_bounds
 
     def __repr__(self) -> str:
-        return f'<BoundingBox>\n  x={self.x_bounds}\n  y={self.y_bounds}'
+        """Return the official string representation of the BoundingBox."""
+        return f"BoundingBox(x_bounds={repr(self.x_bounds)}, y_bounds={repr(self.y_bounds)})"
 
     def adjust_bounds(self, x: Number | None = None, y: Number | None = None) -> None:
         """

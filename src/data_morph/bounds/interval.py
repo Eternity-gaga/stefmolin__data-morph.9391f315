@@ -124,7 +124,7 @@ class Interval:
             raise ValueError('Right bound must be strictly greater than left bound.')
         return bounds
 
-    def adjust_bounds(self, value: Number) -> None:
+    def adjust_bounds(self, value: Number) ->None:
         """
         Adjust bound range.
 
@@ -133,14 +133,17 @@ class Interval:
         value : numbers.Number
             The amount to change the range by (half will be applied to each end).
         """
-        if isinstance(value, bool) or not isinstance(value, Number) or value is None:
-            raise TypeError('value must be a numeric value')
-        if not value:
-            raise ValueError('value must be non-zero')
-
-        offset = value / 2
-        self._bounds[0] -= offset
-        self._bounds[1] += offset
+        if not isinstance(value, Number) or isinstance(value, bool) or value is None:
+            raise TypeError('This operation is only supported for numeric values.')
+    
+        half = value / 2
+        new_lower = self._bounds[0] - half
+        new_upper = self._bounds[1] + half
+    
+        if new_lower >= new_upper:
+            raise ValueError('Adjusted bounds would result in invalid interval (left bound >= right bound)')
+    
+        self._bounds = [new_lower, new_upper]
 
     def clone(self) -> 'Interval':
         """
