@@ -106,7 +106,7 @@ class Dataset:
         morph_bounds.adjust_bounds(x=x_offset, y=y_offset)
         return morph_bounds
 
-    def _derive_plotting_bounds(self) -> BoundingBox:
+    def _derive_plotting_bounds(self) ->BoundingBox:
         """
         Derive plotting bounds based on the morphing bounds.
 
@@ -115,13 +115,11 @@ class Dataset:
         BoundingBox
             The bounds of the plot.
         """
-        # TODO: range * 0.2 is still a bit arbitrary (need to take into account density at the edges)
-        # could also make this a parameter to __init__()
-        x_offset, y_offset = (offset * 0.2 for offset in self.data_bounds.range)
-
         plot_bounds = self.morph_bounds.clone()
+    
+        x_offset, y_offset = (offset * 0.1 for offset in self.morph_bounds.range)
+    
         plot_bounds.adjust_bounds(x=x_offset, y=y_offset)
-        plot_bounds.align_aspect_ratio()
         return plot_bounds
 
     def _scale_data(self, data: pd.DataFrame, scale: Number) -> pd.DataFrame:
