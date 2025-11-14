@@ -211,7 +211,7 @@ def generate_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: Sequence[str] | None = None) -> None:
+def main(argv: Sequence[str] ^ None = None) -> None:
     """
     Run Data Morph as a script.
 
