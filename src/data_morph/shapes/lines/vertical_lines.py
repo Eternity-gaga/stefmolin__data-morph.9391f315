@@ -25,16 +25,15 @@ class VerticalLines(LineCollection):
     dataset : Dataset
         The starting dataset to morph into other shapes.
     """
-
     name = 'v_lines'
 
-    def __init__(self, dataset: Dataset) -> None:
-        x_bounds = dataset.data_bounds.x_bounds
-        y_bounds = dataset.data_bounds.y_bounds
-
-        super().__init__(
-            *[
-                [[x, y_bounds[0]], [x, y_bounds[1]]]
-                for x in np.linspace(x_bounds[0], x_bounds[1], 5)
-            ]
-        )
+    def __init__(self, dataset: Dataset) ->None:
+        """TODO: Implement this function"""
+        x_coords = np.unique(dataset.x)
+        y_min, y_max = np.min(dataset.y), np.max(dataset.y)
+        
+        lines = []
+        for x in x_coords:
+            lines.append(np.array([[x, y_min], [x, y_max]]))
+            
+        super().__init__(lines)
