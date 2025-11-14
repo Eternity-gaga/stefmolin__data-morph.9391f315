@@ -42,8 +42,6 @@ class Interval:
         bool
             Whether ``value`` is contained in the interval.
         """
-        if not isinstance(value, Number) or isinstance(value, bool) or value is None:
-            raise TypeError('This operation is only supported for numeric values.')
 
         if self._inclusive:
             return self._bounds[0] <= value <= self._bounds[1]
