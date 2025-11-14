@@ -23,18 +23,8 @@ class WideLines(LineCollection):
     dataset : Dataset
         The starting dataset to morph into other shapes.
     """
-
     name = 'wide_lines'
 
-    def __init__(self, dataset: Dataset) -> None:
-        x_bounds = dataset.data_bounds.x_bounds
-        y_bounds = dataset.data_bounds.y_bounds
-
-        offset = x_bounds.range / 5
-        lower = x_bounds[0] + offset
-        upper = x_bounds[1] - offset
-
-        super().__init__(
-            [[lower, y_bounds[0]], [lower, y_bounds[1]]],
-            [[upper, y_bounds[0]], [upper, y_bounds[1]]],
-        )
+    def __init__(self, dataset: Dataset) ->None:
+        """Initialize the WideLines shape with a dataset."""
+        super().__init__(dataset)
