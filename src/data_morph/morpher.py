@@ -77,16 +77,12 @@ class DataMorpher:
         """bool: Whether to generate the animation in the forward direction only.
         By default, the animation will play forward and then reverse. This has no
         effect unless :attr:`write_images` is ``True``."""
-
-        self.keep_frames = keep_frames
         """bool: Whether to keep image files written to :attr:`output_dir` after
         stitching the GIF animation. This has no effect unless :attr:`write_images`
         is ``True``."""
 
         self.write_images = write_images
         """bool: Whether to write image files to :attr:`output_dir`."""
-
-        self.write_data = write_data
         """bool: Whether to write data files to :attr:`output_dir`."""
 
         self.output_dir = output_dir if output_dir is None else Path(output_dir)
@@ -106,7 +102,6 @@ class DataMorpher:
             raise ValueError(
                 'decimals must be a non-negative integer less than or equal to 5.'
             )
-        self.decimals = decimals
         """int: The number of decimals to which summary statistics should be the preserved."""
 
         if (
@@ -120,8 +115,6 @@ class DataMorpher:
             )
         self.num_frames = num_frames
         """int: The number of frames to capture. Must be > 0 and <= 100."""
-
-        self._looper = tqdm.tnrange if in_notebook else tqdm.trange
 
     def _select_frames(
         self, iterations: int, ramp_in: bool, ramp_out: bool, freeze_for: int
