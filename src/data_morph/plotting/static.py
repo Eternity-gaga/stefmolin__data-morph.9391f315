@@ -107,9 +107,6 @@ def plot(
             alpha=alpha,
         )
 
-    if not save_to:
-        return ax
-
     save_to = Path(save_to)
     dirname = save_to.parent
     if not dirname.is_dir():
