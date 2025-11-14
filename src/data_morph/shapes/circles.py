@@ -120,8 +120,6 @@ class Rings(Shape):
     """
 
     def __init__(self, dataset: Dataset, num_rings: int = 4) -> None:
-        if not isinstance(num_rings, int):
-            raise TypeError('num_rings must be an integer')
         if num_rings <= 1:
             raise ValueError('num_rings must be greater than 1')
 
