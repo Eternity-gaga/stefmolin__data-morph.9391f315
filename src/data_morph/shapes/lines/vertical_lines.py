@@ -28,13 +28,11 @@ class VerticalLines(LineCollection):
 
     name = 'v_lines'
 
-    def __init__(self, dataset: Dataset) -> None:
-        x_bounds = dataset.data_bounds.x_bounds
-        y_bounds = dataset.data_bounds.y_bounds
-
-        super().__init__(
-            *[
-                [[x, y_bounds[0]], [x, y_bounds[1]]]
-                for x in np.linspace(x_bounds[0], x_bounds[1], 5)
-            ]
-        )
+    def __init__(self, dataset: Dataset) ->None:
+        """Initialize vertical lines from the dataset."""
+        x_values = dataset.df.x.unique()
+        lines = []
+        for x in sorted(x_values):
+            y_values = dataset.df[dataset.df.x == x].y.values
+            lines.append(np.column_stack([np.full_like(y_values, x), y_values]))
+        super().__init__(lines)
