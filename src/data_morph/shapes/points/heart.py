@@ -34,18 +34,26 @@ class Heart(PointCollection):
         --A Wolfram Web Resource. https://mathworld.wolfram.com/HeartCurve.html
     """
 
-    def __init__(self, dataset: Dataset) -> None:
-        x_bounds = dataset.data_bounds.x_bounds
-        x_shift, y_shift = dataset.data_bounds.center
-
-        t = np.linspace(-3, 3, num=80)
-
-        x = 16 * np.sin(t) ** 3
+    def __init__(self, dataset: Dataset) ->None:
+        """TODO: Implement this function"""
+        t = np.linspace(0, 2 * np.pi, 1000)
+    
+        # Heart curve equation
+        x = 16 * (np.sin(t) ** 3)
         y = 13 * np.cos(t) - 5 * np.cos(2 * t) - 2 * np.cos(3 * t) - np.cos(4 * t)
-
-        # scale by the half the widest width of the heart
-        scale_factor = (x_bounds[1] - x_shift) / 16
-
-        super().__init__(
-            *np.stack([x * scale_factor + x_shift, y * scale_factor + y_shift], axis=1)
-        )
+    
+        # Combine into points
+        points = np.column_stack([x, y])
+    
+        # Scale to match dataset range
+        data_range = dataset.range()
+        heart_range = np.ptp(points, axis=0)
+        scale = data_range / heart_range
+        points *= scale
+    
+        # Center in dataset
+        data_center = dataset.center()
+        heart_center = np.mean(points, axis=0)
+        points += (data_center - heart_center)
+    
+        super().__init__(points)
