@@ -143,7 +143,7 @@ class DataLoader:
             num_rows,
             num_cols,
             layout='constrained',
-            figsize=(12, 4 * num_rows),
+            figsize=(12, 3 * num_rows),
             subplot_kw={'aspect': 'equal'},
         )
         fig.get_layout_engine().set(w_pad=0.2, h_pad=0.2)
