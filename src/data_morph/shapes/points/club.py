@@ -74,9 +74,8 @@ class Club(PointCollection):
         return x, y
 
     @classmethod
-    def _get_lobes(
-        cls, scale_factor: Number
-    ) -> tuple[list[np.ndarray], list[np.ndarray]]:
+    def _get_lobes(cls, scale_factor: Number) ->tuple[list[np.ndarray], list[np
+        .ndarray]]:
         """
         Get the lobes of the club.
 
@@ -90,24 +89,25 @@ class Club(PointCollection):
         tuple[list[numpy.ndarray], list[numpy.ndarray]]
             The *x* and *y* coordinates for the lobes.
         """
-        radius = 15 * scale_factor
-        top_lobe_y_offset = 18 * scale_factor
-        bottom_lobes_x_offset = 15 * scale_factor
-        bottom_lobes_y_offset = 9 * scale_factor
-
-        t = np.linspace(0, (2 - 1 / 3) * np.pi, num=30)
-
-        x_top, y_top = cls._get_arc(radius, t, -np.pi / 3, 0, top_lobe_y_offset)
-        x_bottom_left, y_bottom_left = cls._get_arc(
-            radius, t, np.pi / 3, -bottom_lobes_x_offset, -bottom_lobes_y_offset
-        )
-        x_bottom_right, y_bottom_right = cls._get_arc(
-            radius, t, np.pi, bottom_lobes_x_offset, -bottom_lobes_y_offset
-        )
-
-        x_lobes = [x_top, x_bottom_left, x_bottom_right]
-        y_lobes = [y_top, y_bottom_left, y_bottom_right]
-
+        lobe_radius = 20 * scale_factor
+        t = np.linspace(0, 2 * np.pi, 100)
+    
+        # Create three lobes at 120 degree intervals
+        lobes = []
+        for angle in [0, 2*np.pi/3, 4*np.pi/3]:
+            x, y = cls._get_arc(
+                r=lobe_radius,
+                t=t,
+                angle_offset=angle,
+                x_offset=lobe_radius * np.cos(angle),
+                y_offset=lobe_radius * np.sin(angle)
+            )
+            lobes.append((x, y))
+    
+        # Unpack the lobes into separate x and y lists
+        x_lobes = [lobe[0] for lobe in lobes]
+        y_lobes = [lobe[1] for lobe in lobes]
+    
         return x_lobes, y_lobes
 
     @classmethod
