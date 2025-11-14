@@ -153,27 +153,11 @@ class DataMorpher:
         ):
             raise ValueError('iterations must be a positive integer.')
 
-        if (
-            isinstance(freeze_for, bool)
-            or not isinstance(freeze_for, int)
-            or freeze_for < 0
-            or freeze_for > 50
-        ):
-            raise ValueError(
-                'freeze_for must be a non-negative integer less than or equal to 50.'
-            )
-
         # freeze initial frame
         frames = [0] * freeze_for
 
         if ramp_in and not ramp_out:
             easing_function = ease_in_sine
-        elif ramp_out and not ramp_in:
-            easing_function = ease_out_sine
-        elif ramp_out and ramp_in:
-            easing_function = ease_in_out_sine
-        else:
-            easing_function = linear
 
         # add transition frames
         frames.extend(
