@@ -63,10 +63,10 @@ class LeftParabola(PointCollection):
     dataset : Dataset
         The starting dataset to morph into other shapes.
     """
-
     name = 'left_parab'
 
-    def __init__(self, dataset: Dataset) -> None:
+    def __init__(self, dataset: Dataset) ->None:
+        """TODO: Implement this function"""
         y_bounds = dataset.data_bounds.y_bounds
         ymin, ymax = y_bounds
         ymid = ymax - y_bounds.range / 2
