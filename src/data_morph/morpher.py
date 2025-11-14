@@ -167,7 +167,7 @@ class DataMorpher:
         frames = [0] * freeze_for
 
         if ramp_in and not ramp_out:
-            easing_function = ease_in_sine
+            pass
         elif ramp_out and not ramp_in:
             easing_function = ease_out_sine
         elif ramp_out and ramp_in:
