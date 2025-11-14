@@ -142,7 +142,6 @@ class Dataset:
             The scaled data.
         """
         if scale is None:
-            self._scaled = False
             return data
 
         if isinstance(scale, bool) or not isinstance(scale, Number):

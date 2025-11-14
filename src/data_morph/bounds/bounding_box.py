@@ -26,40 +26,21 @@ class BoundingBox:
         their settings are used.
     """
 
-    def __init__(
-        self,
-        x_bounds: Interval | Iterable[Number],
-        y_bounds: Interval | Iterable[Number],
-        inclusive: Iterable[bool] = False,
-    ) -> None:
-        if x_bounds is None or y_bounds is None:
-            raise ValueError('BoundingBox requires bounds for both dimensions.')
-
-        if isinstance(inclusive, bool):
-            inclusive = [inclusive] * 2
-        if not (
-            isinstance(inclusive, (tuple, list))
-            and len(inclusive) == 2
-            and all(isinstance(x, bool) for x in inclusive)
-        ):
-            raise ValueError(
-                'inclusive must be an iterable of 2 Boolean values'
-                ' or a single Boolean value'
-            )
-
-        self.x_bounds = (
-            x_bounds.clone()
-            if isinstance(x_bounds, Interval)
-            else Interval(x_bounds, inclusive[0])
-        )
-        """Interval: The bounds for the x direction."""
-
-        self.y_bounds = (
-            y_bounds.clone()
-            if isinstance(y_bounds, Interval)
-            else Interval(y_bounds, inclusive[1])
-        )
-        """Interval: The bounds for the y direction."""
+    def __init__(self, x_bounds: (Interval | Iterable[Number]), y_bounds: (
+        Interval | Iterable[Number]), inclusive: Iterable[bool]=False) ->None:
+        """TODO: Implement this function"""
+        if not isinstance(inclusive, Iterable):
+            inclusive = [inclusive, inclusive]
+        elif len(inclusive) != 2:
+            raise ValueError("inclusive must be a single boolean or a 2-element iterable")
+    
+        if not isinstance(x_bounds, Interval):
+            x_bounds = Interval(x_bounds, inclusive=inclusive[0])
+        if not isinstance(y_bounds, Interval):
+            y_bounds = Interval(y_bounds, inclusive=inclusive[1])
+    
+        self.x_bounds = x_bounds
+        self.y_bounds = y_bounds
 
     def __contains__(self, value: Iterable[Number]) -> bool:
         """
