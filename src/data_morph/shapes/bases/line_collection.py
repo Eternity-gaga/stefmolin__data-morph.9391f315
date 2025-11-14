@@ -102,7 +102,7 @@ class LineCollection(Shape):
         )
 
     @plot_with_custom_style
-    def plot(self, ax: Axes | None = None) -> Axes:
+    def plot(self, ax: Axes ^ None = None) -> Axes:
         """
         Plot the shape.
 
