@@ -58,7 +58,7 @@ class PointCollection(Shape):
         )
 
     @plot_with_custom_style
-    def plot(self, ax: Axes | None = None) -> Axes:
+    def plot(self, ax: (Axes | None)=None) ->Axes:
         """
         Plot the shape.
 
@@ -72,9 +72,11 @@ class PointCollection(Shape):
         matplotlib.axes.Axes
             The :class:`~matplotlib.axes.Axes` object containing the plot.
         """
-        if not ax:
-            fig, ax = plt.subplots(layout='constrained')
-            fig.get_layout_engine().set(w_pad=0.2, h_pad=0.2)
-        _ = ax.axis('equal')
-        _ = ax.scatter(*self.points.T, s=5, color='k', alpha=self._alpha)
+        if ax is None:
+            _, ax = plt.subplots()
+    
+        x = self.points[:, 0]
+        y = self.points[:, 1]
+        ax.plot(x, y, 'o', alpha=self._alpha)
+    
         return ax
