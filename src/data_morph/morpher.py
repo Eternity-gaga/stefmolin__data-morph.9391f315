@@ -240,8 +240,6 @@ class DataMorpher:
                         / f'{base_file_name}-data-{frame_number:03d}.csv',
                         index=False,
                     )
-
-                frame_number += 1
         return frame_number
 
     def _is_close_enough(self, df1: pd.DataFrame, df2: pd.DataFrame) -> bool:
