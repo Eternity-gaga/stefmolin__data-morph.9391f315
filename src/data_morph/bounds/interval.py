@@ -27,7 +27,7 @@ class Interval:
         self._bounds = self._validate_bounds(bounds)
         self._inclusive = inclusive
 
-    def __contains__(self, value: Number) -> bool:
+    def __contains__(self, value: Number) ->bool:
         """
         Add support for using the ``in`` operator to check whether
         ``value`` is in the interval.
@@ -42,12 +42,11 @@ class Interval:
         bool
             Whether ``value`` is contained in the interval.
         """
-        if not isinstance(value, Number) or isinstance(value, bool) or value is None:
-            raise TypeError('This operation is only supported for numeric values.')
-
+        lower, upper = self._bounds
         if self._inclusive:
-            return self._bounds[0] <= value <= self._bounds[1]
-        return self._bounds[0] < value < self._bounds[1]
+            return lower <= value <= upper
+        else:
+            return lower < value < upper
 
     def __eq__(self, other: 'Interval') -> bool:
         """
