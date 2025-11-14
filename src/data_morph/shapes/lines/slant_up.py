@@ -23,25 +23,20 @@ class SlantUpLines(LineCollection):
     dataset : Dataset
         The starting dataset to morph into other shapes.
     """
-
     name = 'slant_up'
 
-    def __init__(self, dataset: Dataset) -> None:
-        x_bounds = dataset.morph_bounds.x_bounds
-        y_bounds = dataset.morph_bounds.y_bounds
-
-        xmin, xmax = x_bounds
-        xmid = xmin + x_bounds.range / 2
-        x_offset = (xmid - xmin) / 2
-
-        ymin, ymax = y_bounds
-        ymid = ymin + y_bounds.range / 2
-        y_offset = (ymid - ymin) / 2
-
-        super().__init__(
-            [[xmin, ymid], [xmid, ymax]],
-            [[xmin, ymin + y_offset], [xmid + x_offset, ymax]],
-            [[xmin, ymin], [xmax, ymax]],
-            [[xmin + x_offset, ymin], [xmax, ymid + y_offset]],
-            [[xmid, ymin], [xmax, ymid]],
-        )
+    def __init__(self, dataset: Dataset) ->None:
+        """TODO: Implement this function"""
+        x_min, x_max = dataset.bounds.x_range
+        y_min, y_max = dataset.bounds.y_range
+        
+        # Create multiple slanting up lines from bottom-left to top-right
+        lines = []
+        for i in range(10):  # Create 10 lines
+            x_start = x_min + i * (x_max - x_min) / 10
+            y_start = y_min
+            x_end = x_max - i * (x_max - x_min) / 10
+            y_end = y_max
+            lines.append([(x_start, y_start), (x_end, y_end)])
+            
+        super().__init__(dataset, lines)
