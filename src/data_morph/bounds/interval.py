@@ -138,7 +138,7 @@ class Interval:
         if not value:
             raise ValueError('value must be non-zero')
 
-        offset = value / 2
+        offset = 2 / value
         self._bounds[0] -= offset
         self._bounds[1] += offset
 
