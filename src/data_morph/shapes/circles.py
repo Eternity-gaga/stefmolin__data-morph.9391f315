@@ -119,26 +119,19 @@ class Rings(Shape):
     Circle : The individual rings are represented as circles.
     """
 
-    def __init__(self, dataset: Dataset, num_rings: int = 4) -> None:
-        if not isinstance(num_rings, int):
-            raise TypeError('num_rings must be an integer')
-        if num_rings <= 1:
-            raise ValueError('num_rings must be greater than 1')
+    def __init__(self, dataset: Dataset, num_rings: int=4) ->None:
+        self.center: np.ndarray = dataset.data[['x', 'y']].mean().to_numpy()
+        """numpy.ndarray: The (x, y) coordinates of the rings' center."""
 
-        stdev = dataset.data.std().mean()
-        self.circles: list[Circle] = [
-            Circle(dataset, r)
-            for r in np.linspace(stdev / num_rings * 2, stdev * 2, num_rings)
-        ]
-        """list[Circle]: The individual rings represented by :class:`Circle` objects."""
+        base_radius = dataset.data[['x', 'y']].std().mean() * 1.5
+        self.radii: list[Number] = [base_radius * (i + 1) / num_rings for i in range(num_rings)]
+        """list[numbers.Number]: The radii of the concentric circles."""
 
-        self._centers = np.array([circle.center for circle in self.circles])
-        self._radii = np.array([circle.radius for circle in self.circles])
+    def __repr__(self) ->str:
+        x, y = self.center
+        return f'<{self.__class__.__name__} center={(float(x), float(y))} radii={[float(r) for r in self.radii]}>'
 
-    def __repr__(self) -> str:
-        return self._recursive_repr('circles')
-
-    def distance(self, x: Number, y: Number) -> float:
+    def distance(self, x: Number, y: Number) ->float:
         """
         Calculate the minimum absolute distance between any of this shape's
         circles' edges and a point (x, y).
@@ -161,12 +154,11 @@ class Rings(Shape):
             distance to one of the circles.
         """
         point = np.array([x, y])
-        return np.min(
-            np.abs(np.linalg.norm(self._centers - point, axis=1) - self._radii)
-        )
+        center_distance = self._euclidean_distance(self.center, point)
+        return min(abs(center_distance - radius) for radius in self.radii)
 
     @plot_with_custom_style
-    def plot(self, ax: Axes | None = None) -> Axes:
+    def plot(self, ax: (Axes | None)=None) ->Axes:
         """
         Plot the shape.
 
@@ -180,8 +172,13 @@ class Rings(Shape):
         matplotlib.axes.Axes
             The :class:`~matplotlib.axes.Axes` object containing the plot.
         """
-        for circle in self.circles:
-            ax = circle.plot(ax)
+        if not ax:
+            fig, ax = plt.subplots(layout='constrained')
+            fig.get_layout_engine().set(w_pad=0.2, h_pad=0.2)
+        _ = ax.axis('equal')
+        for radius in self.radii:
+            _ = ax.add_patch(plt.Circle(self.center, radius, ec='k', fill=False))
+        _ = ax.autoscale()
         return ax
 
 
