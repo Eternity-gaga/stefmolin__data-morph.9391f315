@@ -176,12 +176,6 @@ class Dataset:
             case_insensitive_missing = missing_columns.difference(
                 data.columns.str.lower()
             )
-            if case_insensitive_missing:
-                raise ValueError(
-                    'Columns "x" and "y" are required for datasets. The provided '
-                    'dataset is missing the following column(s): '
-                    f'{", ".join(sorted(missing_columns))}.'
-                )
             data = data.rename(columns={col.upper(): col for col in missing_columns})
 
         return data
