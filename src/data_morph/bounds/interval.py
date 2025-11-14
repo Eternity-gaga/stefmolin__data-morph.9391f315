@@ -166,7 +166,7 @@ class Interval:
         return abs(self._bounds[1] - self._bounds[0])
 
     @property
-    def center(self) -> Number:
+    def center(self) ->Number:
         """
         Calculate the center of the interval.
 
@@ -175,4 +175,4 @@ class Interval:
         numbers.Number
             The center of the interval.
         """
-        return sum(self) / 2
+        return (self._bounds[0] + self._bounds[1]) / 2
