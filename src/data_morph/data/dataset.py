@@ -70,7 +70,11 @@ class Dataset:
         """BoundingBox: The bounds to use when plotting the morphed data."""
 
     def __repr__(self) -> str:
-        return f'<{self.__class__.__name__} name={self.name} scaled={self._scaled}>'
+        """Return a string representation of the Dataset object."""
+        return (
+            f'{self.__class__.__name__}(name={self.name!r}, '
+            f'n_points={len(self.data)}, scaled={getattr(self, "_scaled", False)})'
+        )
 
     def _derive_data_bounds(self) -> BoundingBox:
         """
