@@ -457,13 +457,10 @@ class DataMorpher:
             frame_number=0,
         )
 
-        def _tweening(
-            frame: int, *, min_value: Number, max_value: Number
-        ) -> Number:  # numpydoc ignore=PR01,RT01
+        def _tweening(frame: int, *, min_value: Number, max_value: Number) ->Number:
             """Determine the next value with tweening."""
-            return (max_value - min_value) * ease_in_out_quadratic(
-                (iterations - frame) / iterations
-            ) + min_value
+            # Linear interpolation between max_value and min_value based on frame progress
+            return max_value - (max_value - min_value) * frame
 
         get_current_temp = partial(
             _tweening,
