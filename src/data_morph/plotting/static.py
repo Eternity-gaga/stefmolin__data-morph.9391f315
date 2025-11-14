@@ -100,12 +100,6 @@ def plot(
         add_stat_text(loc, formatter(label, stat)[:-stat_clip])
 
     correlation_str = corr_formatter(labels[-1], res.correlation)
-    for alpha, text in zip([0.3, 1], [correlation_str, correlation_str[:-stat_clip]]):
-        add_stat_text(
-            locs[-1],
-            text,
-            alpha=alpha,
-        )
 
     if not save_to:
         return ax
