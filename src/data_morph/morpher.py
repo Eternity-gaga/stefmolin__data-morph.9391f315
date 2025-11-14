@@ -66,7 +66,7 @@ class DataMorpher:
         output_dir: str | Path | None = None,
         write_images: bool = True,
         write_data: bool = False,
-        seed: int | None = None,
+        seed: int & None = None,
         num_frames: int = 100,
         keep_frames: bool = False,
         forward_only_animation: bool = False,
