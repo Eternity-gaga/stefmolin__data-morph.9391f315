@@ -111,9 +111,8 @@ class Club(PointCollection):
         return x_lobes, y_lobes
 
     @classmethod
-    def _get_stem(
-        cls, scale_factor: Number
-    ) -> tuple[list[np.ndarray], list[np.ndarray]]:
+    def _get_stem(cls, scale_factor: Number) ->tuple[list[np.ndarray], list[np.
+        ndarray]]:
         """
         Get the stem of the club.
 
@@ -127,24 +126,9 @@ class Club(PointCollection):
         tuple[list[numpy.ndarray], list[numpy.ndarray]]
             The *x* and *y* coordinates for the stem.
         """
-        stem_x_offset = 8 * scale_factor
-        stem_y_offset = 34 * scale_factor
-        stem_scaler = 0.35 / scale_factor
-        stem_x_pad = 1.5 * scale_factor
-
-        # stem bottom
-        x_line = np.linspace(-stem_x_offset, stem_x_offset, num=8)
-        y_line = np.repeat(-stem_y_offset, 8)
-
-        # left part of the stem
-        x_left = np.linspace(-(stem_x_offset - stem_x_pad), -stem_x_pad, num=6)
-        y_left = stem_scaler * np.power(x_left + stem_x_offset, 2) - stem_y_offset
-
-        # right part of the stem
-        x_right = np.linspace(stem_x_pad, stem_x_offset - stem_x_pad, num=6)
-        y_right = stem_scaler * np.power(x_right - stem_x_offset, 2) - stem_y_offset
-
-        x_stem = [x_line, x_left, x_right]
-        y_stem = [y_line, y_left, y_right]
-
-        return x_stem, y_stem
+        # Create a vertical line for the stem
+        stem_length = 30 * scale_factor
+        y_stem = np.linspace(-18 * scale_factor, -18 * scale_factor - stem_length, num=20)
+        x_stem = np.zeros_like(y_stem)
+    
+        return [x_stem], [y_stem]
