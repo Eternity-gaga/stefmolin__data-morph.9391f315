@@ -26,15 +26,26 @@ class Diamond(LineCollection):
     """
 
     def __init__(self, dataset: Dataset) -> None:
-        xmin, xmax = dataset.data.x.quantile([0.05, 0.95])
-        ymin, ymax = dataset.data.y.quantile([0.05, 0.95])
-
-        xmid = (xmax + xmin) / 2
-        ymid = (ymax + ymin) / 2
-
-        super().__init__(
-            [[xmin, ymid], [xmid, ymax]],
-            [[xmid, ymax], [xmax, ymid]],
-            [[xmax, ymid], [xmid, ymin]],
-            [[xmid, ymin], [xmin, ymid]],
-        )
+        """TODO: Implement this function"""
+        x_min, x_max = dataset.bounds.x
+        y_min, y_max = dataset.bounds.y
+        
+        mid_x = (x_min + x_max) / 2
+        mid_y = (y_min + y_max) / 2
+        
+        width = (x_max - x_min) * 0.8
+        height = (y_max - y_min) * 0.8
+        
+        top = (mid_x, mid_y + height/2)
+        right = (mid_x + width/2, mid_y)
+        bottom = (mid_x, mid_y - height/2)
+        left = (mid_x - width/2, mid_y)
+        
+        lines = [
+            (top, right),
+            (right, bottom),
+            (bottom, left),
+            (left, top)
+        ]
+        
+        super().__init__(lines)
