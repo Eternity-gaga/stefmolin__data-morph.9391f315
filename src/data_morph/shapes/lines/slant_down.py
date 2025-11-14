@@ -23,25 +23,18 @@ class SlantDownLines(LineCollection):
     dataset : Dataset
         The starting dataset to morph into other shapes.
     """
-
     name = 'slant_down'
 
     def __init__(self, dataset: Dataset) -> None:
-        x_bounds = dataset.morph_bounds.x_bounds
-        y_bounds = dataset.morph_bounds.y_bounds
-
-        xmin, xmax = x_bounds
-        xmid = xmin + x_bounds.range / 2
-        x_offset = (xmid - xmin) / 2
-
-        ymin, ymax = y_bounds
-        ymid = ymin + y_bounds.range / 2
-        y_offset = (ymid - ymin) / 2
-
-        super().__init__(
-            [[xmin, ymid], [xmid, ymin]],
-            [[xmin, ymid + y_offset], [xmid + x_offset, ymin]],
-            [[xmin, ymax], [xmax, ymin]],
-            [[xmin + x_offset, ymax], [xmax, ymin + y_offset]],
-            [[xmid, ymax], [xmax, ymid]],
-        )
+        """Initialize the slant down lines shape."""
+        x_min, x_max = min(dataset.x), max(dataset.x)
+        y_min, y_max = min(dataset.y), max(dataset.y)
+        
+        # Create lines that slant downward
+        lines = [
+            [(x_min, y_max), (x_max, y_min)],  # main diagonal
+            [(x_min, (y_min + y_max)/2), (x_max, y_min)],  # half height to bottom
+            [(x_min, y_max), (x_max, (y_min + y_max)/2)],  # top to half height
+        ]
+        
+        super().__init__(dataset, lines)
