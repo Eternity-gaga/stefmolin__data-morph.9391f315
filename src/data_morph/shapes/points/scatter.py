@@ -51,7 +51,7 @@ class Scatter(PointCollection):
 
         self._alpha = 0.4
 
-    def distance(self, x: Number, y: Number) -> int:
+    def distance(self, x: Number, y: Number) ->int:
         """
         No-op that allows returns 0 so that all perturbations are accepted.
 
@@ -65,4 +65,5 @@ class Scatter(PointCollection):
         int
             Always returns 0 to allow for scattering of the points.
         """
+        """TODO: Implement this function"""
         return 0
