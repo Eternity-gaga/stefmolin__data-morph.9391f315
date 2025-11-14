@@ -161,13 +161,17 @@ def skip(app, what, name, obj, would_skip, options):
 
 
 def docstring_strip(app, what, name, obj, options, lines):
-    if what == 'module' and name == 'data_morph' and lines[0] == 'Data Morph.':
-        # Tweak the package docstring for the docs
-        _ = lines.pop(0)
-        _ = lines.pop(0)
-        extended_summary = lines[0].split()
-        extended_summary[0] = 'Data Morph allows you to morph'
-        lines[0] = ' '.join(extended_summary)
+    """Strip leading/trailing whitespace and empty lines from docstrings."""
+    # Strip leading/trailing whitespace from each line
+    lines[:] = [line.strip() for line in lines]
+    
+    # Remove leading empty lines
+    while lines and not lines[0]:
+        lines.pop(0)
+    
+    # Remove trailing empty lines
+    while lines and not lines[-1]:
+        lines.pop()
 
 
 def setup(app):
