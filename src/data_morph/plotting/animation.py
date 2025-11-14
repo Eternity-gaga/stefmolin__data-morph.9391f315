@@ -87,7 +87,7 @@ def check_step(
     """
 
     @wraps(easing_function)
-    def wrapper(step: int | float) -> int | float:
+    def wrapper(step: float | int) -> int | float:
         """
         Wrapper function to check the step.
 
