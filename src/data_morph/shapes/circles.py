@@ -40,18 +40,14 @@ class Circle(Shape):
         The radius of the circle.
     """
 
-    def __init__(self, dataset: Dataset, radius: Number | None = None) -> None:
-        self.center: np.ndarray = dataset.data[['x', 'y']].mean().to_numpy()
-        """numpy.ndarray: The (x, y) coordinates of the circle's center."""
+    def __init__(self, dataset: Dataset, radius: (Number | None)=None) ->None:
+        self.center = dataset.data.mean().values
+        self.radius = float(dataset.data.std().mean()) if radius is None else float(radius)
 
-        self.radius: Number = radius or dataset.data[['x', 'y']].std().mean() * 1.5
-        """numbers.Number: The radius of the circle."""
+    def __repr__(self) ->str:
+        return f'Circle(center={self.center.tolist()}, radius={self.radius})'
 
-    def __repr__(self) -> str:
-        x, y = self.center
-        return f'<{self.__class__.__name__} center={(float(x), float(y))} radius={self.radius}>'
-
-    def distance(self, x: Number, y: Number) -> float:
+    def distance(self, x: Number, y: Number) ->float:
         """
         Calculate the absolute distance between this circle's edge and a point (x, y).
 
@@ -65,12 +61,11 @@ class Circle(Shape):
         float
             The absolute distance between this circle's edge and the point (x, y).
         """
-        return abs(
-            self._euclidean_distance(self.center, np.array([x, y])) - self.radius
-        )
+        point = np.array([x, y])
+        return abs(np.linalg.norm(self.center - point) - self.radius)
 
     @plot_with_custom_style
-    def plot(self, ax: Axes | None = None) -> Axes:
+    def plot(self, ax: (Axes | None)=None) ->Axes:
         """
         Plot the shape.
 
@@ -84,12 +79,17 @@ class Circle(Shape):
         matplotlib.axes.Axes
             The :class:`~matplotlib.axes.Axes` object containing the plot.
         """
-        if not ax:
-            fig, ax = plt.subplots(layout='constrained')
-            fig.get_layout_engine().set(w_pad=0.2, h_pad=0.2)
-        _ = ax.axis('equal')
-        _ = ax.add_patch(plt.Circle(self.center, self.radius, ec='k', fill=False))
-        _ = ax.autoscale()
+        if ax is None:
+            ax = plt.gca()
+        
+        circle = plt.Circle(self.center, self.radius, fill=False)
+        ax.add_patch(circle)
+        
+        # Set equal aspect ratio and adjust limits
+        ax.set_aspect('equal')
+        ax.set_xlim(self.center[0] - self.radius * 1.1, self.center[0] + self.radius * 1.1)
+        ax.set_ylim(self.center[1] - self.radius * 1.1, self.center[1] + self.radius * 1.1)
+        
         return ax
 
 
