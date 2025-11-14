@@ -142,7 +142,7 @@ class BoundingBox:
         x_range, y_range = self.range
         return x_range / y_range
 
-    def clone(self) -> BoundingBox:
+    def clone(self) ->BoundingBox:
         """
         Clone this instance.
 
@@ -151,10 +151,7 @@ class BoundingBox:
         BoundingBox
             A new :class:`.BoundingBox` instance with the same bounds.
         """
-        return BoundingBox(
-            self.x_bounds.clone(),
-            self.y_bounds.clone(),
-        )
+        return BoundingBox(self.x_bounds.clone(), self.y_bounds.clone())
 
     @property
     def range(self) -> Iterable[Number]:
