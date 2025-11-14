@@ -105,11 +105,8 @@ class DataLoader:
             filepath = files(MAIN_DIR).joinpath(
                 Path(cls._DATA_PATH) / cls._DATASETS[dataset]
             )
-            name = dataset
-            data = pd.read_csv(filepath)
         except KeyError:
             try:
-                name = Path(dataset).stem
                 data = pd.read_csv(dataset)
             except FileNotFoundError as err:
                 raise ValueError(

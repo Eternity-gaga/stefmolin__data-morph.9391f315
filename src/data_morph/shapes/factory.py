@@ -120,7 +120,7 @@ class ShapeFactory:
             raise ValueError(f'No such shape as {shape}.') from err
 
     @plot_with_custom_style
-    def plot_available_shapes(self) -> Axes:
+    def plot_available_shapes(self) ->Axes:
         """
         Plot the available target shapes.
 
@@ -134,33 +134,26 @@ class ShapeFactory:
         AVAILABLE_SHAPES
             The list of available shapes.
         """
-        num_cols = 5
-        num_plots = len(self.AVAILABLE_SHAPES)
-        num_rows = int(np.ceil(num_plots / num_cols))
-
-        fig, axs = plt.subplots(
-            num_rows,
-            num_cols,
-            layout='constrained',
-            figsize=(10, 2 * num_rows),
-        )
-        fig.get_layout_engine().set(w_pad=0.2, h_pad=0.2)
-
-        for shape, ax in zip_longest(self.AVAILABLE_SHAPES, axs.flatten()):
-            if shape:
-                ax.tick_params(
-                    axis='both',
-                    which='both',
-                    bottom=False,
-                    left=False,
-                    right=False,
-                    labelbottom=False,
-                    labelleft=False,
-                )
-                shape_obj = self.generate_shape(shape)
-                ax = shape_obj.plot(ax=ax).set(
-                    xlabel='', ylabel='', title=str(shape_obj)
-                )
-            else:
-                ax.remove()
-        return axs
+        num_shapes = len(self.AVAILABLE_SHAPES)
+        cols = int(np.ceil(np.sqrt(num_shapes)))
+        rows = int(np.ceil(num_shapes / cols))
+    
+        fig, axes = plt.subplots(rows, cols, figsize=(cols * 3, rows * 3))
+        if num_shapes == 1:
+            axes = np.array([[axes]])
+        elif rows == 1 or cols == 1:
+            axes = axes.reshape(-1, 1) if cols == 1 else axes.reshape(1, -1)
+    
+        for ax, shape_name in zip_longest(axes.flat, self.AVAILABLE_SHAPES):
+            if shape_name is None:
+                ax.axis('off')
+                continue
+            
+            shape = self.generate_shape(shape_name)
+            shape.plot(ax=ax)
+            ax.set_title(shape_name)
+            ax.set_xticks([])
+            ax.set_yticks([])
+    
+        plt.tight_layout()
+        return axes.flat[0] if num_shapes == 1 else axes
