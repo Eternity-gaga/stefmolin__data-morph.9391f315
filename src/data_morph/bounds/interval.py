@@ -49,7 +49,7 @@ class Interval:
             return self._bounds[0] <= value <= self._bounds[1]
         return self._bounds[0] < value < self._bounds[1]
 
-    def __eq__(self, other: 'Interval') -> bool:
+    def __eq__(self, other: 'Interval') ->bool:
         """
         Check whether two :class:`.Interval` objects are equivalent.
 
@@ -64,8 +64,9 @@ class Interval:
             Whether the two :class:`.Interval` objects are equivalent.
         """
         if not isinstance(other, Interval):
-            raise TypeError('Equality is only defined between Interval objects.')
-        return self._bounds == other._bounds and self._inclusive == other._inclusive
+            return False
+        return (self._bounds == other._bounds and 
+                self._inclusive == other._inclusive)
 
     def __getitem__(self, index: int) -> Number:
         """
