@@ -184,7 +184,7 @@ def ease_in_out_quadratic(step: int | float) -> int | float:
 
 
 @check_step
-def linear(step: int | float) -> int | float:
+def linear(step: (int | float)) ->(int | float):
     """
     A linear function to generate animation steps.
 
@@ -198,4 +198,5 @@ def linear(step: int | float) -> int | float:
     int or float
         The eased value at the current step, from 0.0 to 1.0.
     """
+    """TODO: Implement this function"""
     return step
