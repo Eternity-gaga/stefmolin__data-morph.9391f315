@@ -26,12 +26,16 @@ class Rectangle(LineCollection):
     """
 
     def __init__(self, dataset: Dataset) -> None:
-        xmin, xmax = dataset.data.x.quantile([0.1, 0.9])
-        ymin, ymax = dataset.data.y.quantile([0.1, 0.9])
-
-        super().__init__(
-            [[xmin, ymin], [xmin, ymax]],
-            [[xmin, ymin], [xmax, ymin]],
-            [[xmax, ymin], [xmax, ymax]],
-            [[xmin, ymax], [xmax, ymax]],
-        )
+        """Initialize a rectangle shape from the dataset's bounding box."""
+        x_min, x_max = dataset.x.min(), dataset.x.max()
+        y_min, y_max = dataset.y.min(), dataset.y.max()
+        
+        # Create four lines representing the rectangle's sides
+        lines = [
+            [(x_min, y_min), (x_max, y_min)],  # bottom
+            [(x_max, y_min), (x_max, y_max)],  # right
+            [(x_max, y_max), (x_min, y_max)],  # top
+            [(x_min, y_max), (x_min, y_min)],  # left
+        ]
+        
+        super().__init__(lines)
