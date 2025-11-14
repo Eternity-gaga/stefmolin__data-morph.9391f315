@@ -131,8 +131,6 @@ class Rings(Shape):
             for r in np.linspace(stdev / num_rings * 2, stdev * 2, num_rings)
         ]
         """list[Circle]: The individual rings represented by :class:`Circle` objects."""
-
-        self._centers = np.array([circle.center for circle in self.circles])
         self._radii = np.array([circle.radius for circle in self.circles])
 
     def __repr__(self) -> str:
