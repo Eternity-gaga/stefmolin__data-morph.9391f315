@@ -34,8 +34,9 @@ class PointCollection(Shape):
 
         self._alpha = 1
 
-    def __repr__(self) -> str:
-        return f'<{self.__class__.__name__} of {len(self.points)} points>'
+    def __repr__(self) ->str:
+        """TODO: Implement this function"""
+        return f"PointCollection(points={self.points})"
 
     def distance(self, x: Number, y: Number) -> float:
         """
