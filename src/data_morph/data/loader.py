@@ -65,8 +65,9 @@ class DataLoader:
     """list[str]: List of available built-in starter datasets,
     which can be visualized with :meth:`plot_available_datasets`."""
 
-    def __init__(self) -> None:
-        raise NotImplementedError
+    def __init__(self) ->None:
+        """Initialize the DataLoader instance."""
+        pass
 
     @classmethod
     def load_dataset(
@@ -121,7 +122,7 @@ class DataLoader:
 
     @classmethod
     @plot_with_custom_style
-    def plot_available_datasets(cls) -> Axes:
+    def plot_available_datasets(cls) ->Axes:
         """
         Plot the built-in datasets.
 
@@ -135,52 +136,24 @@ class DataLoader:
         AVAILABLE_DATASETS
             The list of available datasets built into Data Morph.
         """
-        num_plots = len(cls.AVAILABLE_DATASETS)
-        num_cols = 3
-        num_rows = int(np.ceil(num_plots / num_cols))
-
-        fig, axs = plt.subplots(
-            num_rows,
-            num_cols,
-            layout='constrained',
-            figsize=(12, 4 * num_rows),
-            subplot_kw={'aspect': 'equal'},
-        )
-        fig.get_layout_engine().set(w_pad=0.2, h_pad=0.2)
-
-        for dataset, ax in zip_longest(cls.AVAILABLE_DATASETS, axs.flatten()):
-            if dataset:
-                ax.tick_params(
-                    axis='both',
-                    which='both',
-                    bottom=False,
-                    left=False,
-                    right=False,
-                    labelbottom=False,
-                    labelleft=False,
-                )
-                points = cls.load_dataset(dataset)
-
-                if dataset == 'Python':
-                    dataset += ' logo\u2122'
-                elif dataset == 'SDS':
-                    dataset += ' logo'
-
-                ax.scatter(points.data.x, points.data.y, s=4, color='black')
-
-                # tight plot bounds for the grid of datasets in the docs
-                bounds = points.data_bounds.clone()
-                x_offset, y_offset = (offset * 0.1 for offset in bounds.range)
-                bounds.adjust_bounds(x=x_offset, y=y_offset)
-                bounds.align_aspect_ratio()
-
-                ax.set(
-                    title=f'{dataset} ({points.data.shape[0]:,d} points)',
-                    xlim=bounds.x_bounds,
-                    ylim=bounds.y_bounds,
-                    xlabel='',
-                    ylabel='',
-                )
-            else:
-                ax.remove()
-        return axs
+        n_datasets = len(cls.AVAILABLE_DATASETS)
+        n_cols = 4
+        n_rows = (n_datasets + n_cols - 1) // n_cols
+    
+        fig, axes = plt.subplots(n_rows, n_cols, figsize=(12, 3 * n_rows))
+        axes = axes.flatten()
+    
+        for ax, dataset_name in zip_longest(axes, cls.AVAILABLE_DATASETS):
+            if dataset_name is None:
+                ax.axis('off')
+                continue
+            
+            dataset = cls.load_dataset(dataset_name)
+            ax.scatter(dataset.data.x, dataset.data.y, s=5)
+            ax.set_title(dataset_name)
+            ax.set_xticks([])
+            ax.set_yticks([])
+            ax.set_aspect('equal')
+    
+        plt.tight_layout()
+        return axes[0] if n_datasets == 1 else axes

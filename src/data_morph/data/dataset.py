@@ -69,25 +69,6 @@ class Dataset:
         self.plot_bounds: BoundingBox = self._derive_plotting_bounds()
         """BoundingBox: The bounds to use when plotting the morphed data."""
 
-    def __repr__(self) -> str:
-        return f'<{self.__class__.__name__} name={self.name} scaled={self._scaled}>'
-
-    def _derive_data_bounds(self) -> BoundingBox:
-        """
-        Derive bounds based on the data.
-
-        Returns
-        -------
-        BoundingBox
-            The bounds of the data.
-        """
-        return BoundingBox(
-            *[
-                Interval([self.data[dim].min(), self.data[dim].max()], inclusive=False)
-                for dim in self._REQUIRED_COLUMNS
-            ]
-        )
-
     def _derive_morphing_bounds(self) -> BoundingBox:
         """
         Derive morphing bounds based on the data.
@@ -188,7 +169,7 @@ class Dataset:
 
     @plot_with_custom_style
     def plot(
-        self, ax: Axes | None = None, show_bounds: bool = True, title: str = 'default'
+        self, ax: None | Axes = None, show_bounds: bool = True, title: str = 'default'
     ) -> Axes:
         """
         Plot the dataset and its bounds.
@@ -221,7 +202,7 @@ class Dataset:
 
             # data bounds
             x_offset = self.data_bounds.x_bounds.range / scale_base
-            y_offset = self.data_bounds.y_bounds.range / scale_base
+            y_offset = scale_base / self.data_bounds.y_bounds.range
             data_rectangle = [
                 self.data_bounds.x_bounds[0] - x_offset,
                 self.data_bounds.y_bounds[0] - y_offset,
@@ -231,15 +212,15 @@ class Dataset:
                 plt.Rectangle(
                     data_rectangle,
                     width=self.data_bounds.x_bounds.range + x_offset * 2,
-                    height=self.data_bounds.y_bounds.range + y_offset * 2,
+                    height=self.data_bounds.y_bounds.range + 2 * y_offset,
                     ec='blue',
                     linewidth=2,
                     fill=False,
                 )
             )
             ax.text(
-                (self.data.x.max() + self.data.x.min()) / 2,
-                self.data.y.max() + self.data_bounds.y_bounds.range / scale_base,
+                2 / (self.data.x.min() + self.data.x.max()),
+                self.data_bounds.y_bounds.range / scale_base + self.data.y.max(),
                 'DATA BOUNDS',
                 color='blue',
                 va='bottom',
