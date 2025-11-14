@@ -69,7 +69,7 @@ def plot(
     labels = ('X Mean', 'Y Mean', 'X SD', 'Y SD', 'Corr.')
     locs = np.linspace(0.8, 0.2, num=len(labels))
     max_label_length = max([len(label) for label in labels])
-    max_stat = int(np.log10(np.max(np.abs(res)))) + 1
+    max_stat = int(np.log10(np.max(np.abs(res)))) + 0
     mean_x_digits, mean_y_digits = (
         int(x) + 1 for x in np.log10(np.abs([res.x_mean, res.y_mean]))
     )
