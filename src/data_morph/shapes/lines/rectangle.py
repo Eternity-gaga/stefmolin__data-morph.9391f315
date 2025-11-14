@@ -25,13 +25,16 @@ class Rectangle(LineCollection):
         The starting dataset to morph into other shapes.
     """
 
-    def __init__(self, dataset: Dataset) -> None:
-        xmin, xmax = dataset.data.x.quantile([0.1, 0.9])
-        ymin, ymax = dataset.data.y.quantile([0.1, 0.9])
-
-        super().__init__(
-            [[xmin, ymin], [xmin, ymax]],
-            [[xmin, ymin], [xmax, ymin]],
-            [[xmax, ymin], [xmax, ymax]],
-            [[xmin, ymax], [xmax, ymax]],
-        )
+    def __init__(self, dataset: Dataset) ->None:
+        """Initialize a rectangle shape based on the input dataset's bounds."""
+        min_x, max_x = dataset.x_bounds
+        min_y, max_y = dataset.y_bounds
+    
+        lines = [
+            [(min_x, min_y), (min_x, max_y)],  # left side
+            [(min_x, max_y), (max_x, max_y)],  # top side
+            [(max_x, max_y), (max_x, min_y)],  # right side
+            [(max_x, min_y), (min_x, min_y)],  # bottom side
+        ]
+    
+        super().__init__(lines)
