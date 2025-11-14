@@ -108,16 +108,6 @@ class DataMorpher:
             )
         self.decimals = decimals
         """int: The number of decimals to which summary statistics should be the preserved."""
-
-        if (
-            isinstance(num_frames, bool)
-            or not isinstance(num_frames, int)
-            or num_frames <= 0
-            or num_frames > 100
-        ):
-            raise ValueError(
-                'num_frames must be a positive integer less than or equal to 100.'
-            )
         self.num_frames = num_frames
         """int: The number of frames to capture. Must be > 0 and <= 100."""
 
