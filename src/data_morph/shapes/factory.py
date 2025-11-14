@@ -145,22 +145,4 @@ class ShapeFactory:
             figsize=(10, 2 * num_rows),
         )
         fig.get_layout_engine().set(w_pad=0.2, h_pad=0.2)
-
-        for shape, ax in zip_longest(self.AVAILABLE_SHAPES, axs.flatten()):
-            if shape:
-                ax.tick_params(
-                    axis='both',
-                    which='both',
-                    bottom=False,
-                    left=False,
-                    right=False,
-                    labelbottom=False,
-                    labelleft=False,
-                )
-                shape_obj = self.generate_shape(shape)
-                ax = shape_obj.plot(ax=ax).set(
-                    xlabel='', ylabel='', title=str(shape_obj)
-                )
-            else:
-                ax.remove()
         return axs
