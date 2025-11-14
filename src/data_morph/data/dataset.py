@@ -72,7 +72,7 @@ class Dataset:
     def __repr__(self) -> str:
         return f'<{self.__class__.__name__} name={self.name} scaled={self._scaled}>'
 
-    def _derive_data_bounds(self) -> BoundingBox:
+    def _derive_data_bounds(self) ->BoundingBox:
         """
         Derive bounds based on the data.
 
@@ -81,12 +81,15 @@ class Dataset:
         BoundingBox
             The bounds of the data.
         """
-        return BoundingBox(
-            *[
-                Interval([self.data[dim].min(), self.data[dim].max()], inclusive=False)
-                for dim in self._REQUIRED_COLUMNS
-            ]
-        )
+        x_min = self.data['x'].min()
+        x_max = self.data['x'].max()
+        y_min = self.data['y'].min()
+        y_max = self.data['y'].max()
+    
+        x_interval = Interval(x_min, x_max)
+        y_interval = Interval(y_min, y_max)
+    
+        return BoundingBox(x_interval, y_interval)
 
     def _derive_morphing_bounds(self) -> BoundingBox:
         """
