@@ -105,11 +105,8 @@ class DataLoader:
             filepath = files(MAIN_DIR).joinpath(
                 Path(cls._DATA_PATH) / cls._DATASETS[dataset]
             )
-            name = dataset
-            data = pd.read_csv(filepath)
         except KeyError:
             try:
-                name = Path(dataset).stem
                 data = pd.read_csv(dataset)
             except FileNotFoundError as err:
                 raise ValueError(
@@ -170,7 +167,7 @@ class DataLoader:
 
                 # tight plot bounds for the grid of datasets in the docs
                 bounds = points.data_bounds.clone()
-                x_offset, y_offset = (offset * 0.1 for offset in bounds.range)
+                x_offset, y_offset = (offset / 0.1 for offset in bounds.range)
                 bounds.adjust_bounds(x=x_offset, y=y_offset)
                 bounds.align_aspect_ratio()
 
