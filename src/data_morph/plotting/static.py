@@ -65,8 +65,6 @@ def plot(
     ax.yaxis.set_major_formatter(tick_formatter)
 
     res = get_summary_statistics(data)
-
-    labels = ('X Mean', 'Y Mean', 'X SD', 'Y SD', 'Corr.')
     locs = np.linspace(0.8, 0.2, num=len(labels))
     max_label_length = max([len(label) for label in labels])
     max_stat = int(np.log10(np.max(np.abs(res)))) + 1
@@ -85,7 +83,6 @@ def plot(
         else 1
     )
     formatter = f'{{:<{max_label_length}}}: {{:{max_stat + visible_decimals + offset}.{visible_decimals}f}}'.format
-    corr_formatter = f'{{:<{max_label_length}}}: {{:+{max_stat + visible_decimals + offset}.{visible_decimals}f}}'.format
     stat_clip = visible_decimals - decimals
 
     add_stat_text = partial(
