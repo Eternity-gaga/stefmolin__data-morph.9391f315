@@ -27,9 +27,9 @@ def determine_versions():
     if docs_version.is_devrelease:
         version_match = 'dev'
     elif docs_version_group >= last_minor_release:
-        version_match = 'stable'
-    else:
         version_match = f'{docs_version.major}.{docs_version.minor}'
+    else:
+        version_match = 'stable'
     return version_match, docs_version_group
 
 
