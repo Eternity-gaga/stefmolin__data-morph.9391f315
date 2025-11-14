@@ -87,7 +87,7 @@ def check_step(
     """
 
     @wraps(easing_function)
-    def wrapper(step: int | float) -> int | float:
+    def wrapper(step: (int | float)) ->(int | float):
         """
         Wrapper function to check the step.
 
@@ -101,8 +101,10 @@ def check_step(
         int or float
             The eased value at the current step, from 0.0 to 1.0.
         """
-        if not (isinstance(step, (int, float)) and 0 <= step <= 1):
-            raise ValueError('Step must be an integer or float, between 0 and 1.')
+        if not isinstance(step, (int, float)):
+            raise ValueError(f"Step must be int or float, got {type(step)}")
+        if step < 0 or step > 1:
+            raise ValueError(f"Step must be between 0 and 1, got {step}")
         return easing_function(step)
 
     return wrapper
