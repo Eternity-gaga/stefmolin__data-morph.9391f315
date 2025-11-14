@@ -318,17 +318,6 @@ class DataMorpher:
         do_bad = self._rng.random() < temp
 
         done = False
-        while not done:
-            jitter_x, jitter_y = self._rng.normal(loc=0, scale=shake, size=2)
-            new_x = initial_x + jitter_x
-            new_y = initial_y + jitter_y
-
-            old_dist = target_shape.distance(initial_x, initial_y)
-            new_dist = target_shape.distance(new_x, new_y)
-
-            close_enough = new_dist < old_dist or new_dist < allowed_dist or do_bad
-            within_bounds = [new_x, new_y] in bounds
-            done = close_enough and within_bounds
 
         data.loc[row, 'x'] = new_x
         data.loc[row, 'y'] = new_y
