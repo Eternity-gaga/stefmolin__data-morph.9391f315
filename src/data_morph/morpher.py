@@ -497,15 +497,6 @@ class DataMorpher:
                 frame_number=frame_number,
             )
 
-        if self.write_images:
-            stitch_gif_animation(
-                self.output_dir,
-                start_shape.name,
-                target_shape=target_shape,
-                keep_frames=self.keep_frames,
-                forward_only_animation=self.forward_only_animation,
-            )
-
         if self.write_data:
             morphed_data.to_csv(
                 self.output_dir / f'{base_file_name}-data-{frame_number:03d}.csv',
