@@ -169,7 +169,7 @@ class BoundingBox:
         return self.x_bounds.range, self.y_bounds.range
 
     @property
-    def center(self) -> Iterable[Number]:
+    def center(self) ->Iterable[Number]:
         """
         Calculate the center of the bounding box.
 
@@ -178,4 +178,7 @@ class BoundingBox:
         Iterable[numbers.Number]
             The center of the x and y bounds, respectively.
         """
-        return self.x_bounds.center, self.y_bounds.center
+        """TODO: Implement this function"""
+        x_center = (self.x_bounds.lower + self.x_bounds.upper) / 2
+        y_center = (self.y_bounds.lower + self.y_bounds.upper) / 2
+        return x_center, y_center
