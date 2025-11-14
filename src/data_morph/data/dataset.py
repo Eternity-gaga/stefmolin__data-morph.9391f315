@@ -155,7 +155,7 @@ class Dataset:
         self._scaled = True
         return scaled_data
 
-    def _validate_data(self, data: pd.DataFrame) -> pd.DataFrame:
+    def _validate_data(self, data: pd.DataFrame) ->pd.DataFrame:
         """
         Validate the data.
 
@@ -169,21 +169,9 @@ class Dataset:
         pandas.DataFrame
             DataFrame provided it contains columns x and y.
         """
-        required = set(self._REQUIRED_COLUMNS)
-        missing_columns = required.difference(data.columns)
-
+        missing_columns = [col for col in self._REQUIRED_COLUMNS if col not in data.columns]
         if missing_columns:
-            case_insensitive_missing = missing_columns.difference(
-                data.columns.str.lower()
-            )
-            if case_insensitive_missing:
-                raise ValueError(
-                    'Columns "x" and "y" are required for datasets. The provided '
-                    'dataset is missing the following column(s): '
-                    f'{", ".join(sorted(missing_columns))}.'
-                )
-            data = data.rename(columns={col.upper(): col for col in missing_columns})
-
+            raise ValueError(f'DataFrame is missing required columns: {missing_columns}')
         return data
 
     @plot_with_custom_style
