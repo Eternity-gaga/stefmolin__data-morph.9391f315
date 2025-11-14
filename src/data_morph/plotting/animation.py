@@ -63,11 +63,6 @@ def stitch_gif_animation(
         loop=0,
     )
 
-    if not keep_frames:
-        # remove the image files
-        for img in imgs:
-            Path(img).unlink()
-
 
 def check_step(
     easing_function: Callable[[int | float], int | float],
