@@ -109,7 +109,7 @@ def check_step(
 
 
 @check_step
-def ease_in_sine(step: int | float) -> float:
+def ease_in_sine(step: (int | float)) ->float:
     """
     An ease-in sinusoidal function to generate animation steps (slow to fast).
 
@@ -123,7 +123,8 @@ def ease_in_sine(step: int | float) -> float:
     float
         The eased value at the current step, from 0.0 to 1.0.
     """
-    return -1 * math.cos(step * math.pi / 2) + 1
+    """TODO: Implement this function"""
+    return 1 - math.cos(step * math.pi / 2)
 
 
 @check_step
