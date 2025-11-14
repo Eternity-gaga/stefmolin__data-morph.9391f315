@@ -21,7 +21,7 @@ class Shape(ABC):
     """The display name for the shape, if the lowercased class name is not desired."""
 
     @classmethod
-    def get_name(cls) -> str:
+    def get_name(cls) ->str:
         """
         Get the name of the shape.
 
@@ -30,7 +30,9 @@ class Shape(ABC):
         str
             The name of the shape.
         """
-        return cls.name or cls.__name__.lower()
+        if cls.name is not None:
+            return cls.name
+        return cls.__name__.lower()
 
     def __repr__(self) -> str:
         """
