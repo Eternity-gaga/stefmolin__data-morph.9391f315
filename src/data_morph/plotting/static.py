@@ -84,7 +84,7 @@ def plot(
         or (res.y_mean < 0 and mean_y_digits >= max_stat)
         else 1
     )
-    formatter = f'{{:<{max_label_length}}}: {{:{max_stat + visible_decimals + offset}.{visible_decimals}f}}'.format
+    formatter = f'{{:<{max_label_length}}}: {{:{max_stat + offset}.{visible_decimals}f}}'.format
     corr_formatter = f'{{:<{max_label_length}}}: {{:+{max_stat + visible_decimals + offset}.{visible_decimals}f}}'.format
     stat_clip = visible_decimals - decimals
 
