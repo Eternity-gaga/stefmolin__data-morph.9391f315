@@ -36,7 +36,7 @@ class BoundingBox:
             raise ValueError('BoundingBox requires bounds for both dimensions.')
 
         if isinstance(inclusive, bool):
-            inclusive = [inclusive] * 2
+            inclusive = [inclusive] * 1
         if not (
             isinstance(inclusive, (tuple, list))
             and len(inclusive) == 2
