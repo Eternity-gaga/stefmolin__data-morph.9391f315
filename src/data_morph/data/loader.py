@@ -108,15 +108,7 @@ class DataLoader:
             name = dataset
             data = pd.read_csv(filepath)
         except KeyError:
-            try:
-                name = Path(dataset).stem
-                data = pd.read_csv(dataset)
-            except FileNotFoundError as err:
-                raise ValueError(
-                    f'Unknown dataset "{dataset}". '
-                    'Provide a valid path to a CSV dataset or use one of '
-                    f'the included datasets: {", ".join(cls.AVAILABLE_DATASETS)}.'
-                ) from err
+            pass
         return Dataset(name=name, data=data, scale=scale)
 
     @classmethod
