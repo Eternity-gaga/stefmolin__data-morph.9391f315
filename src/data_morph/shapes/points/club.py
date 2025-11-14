@@ -28,17 +28,20 @@ class Club(PointCollection):
         The starting dataset to morph into other shapes.
     """
 
-    def __init__(self, dataset: Dataset) -> None:
-        scale_factor = min(*dataset.data_bounds.range) / 75
+    def __init__(self, dataset: Dataset) ->None:
+        """Initialize the Club shape with points from the dataset."""
+        x_range = dataset.x_range
+        y_range = dataset.y_range
+        scale_factor = min(x_range, y_range) / 50
 
         x_lobes, y_lobes = self._get_lobes(scale_factor)
         x_stem, y_stem = self._get_stem(scale_factor)
 
-        x_center, y_center = dataset.data_bounds.center
-        xs = x_center + np.concatenate(x_lobes + x_stem)
-        ys = y_center + np.concatenate(y_lobes + y_stem)
+        x_coords = np.concatenate(x_lobes + x_stem)
+        y_coords = np.concatenate(y_lobes + y_stem)
 
-        super().__init__(*np.stack([xs, ys], axis=1))
+        points = np.column_stack([x_coords, y_coords])
+        super().__init__(points)
 
     @staticmethod
     def _get_arc(

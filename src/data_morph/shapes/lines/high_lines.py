@@ -23,18 +23,11 @@ class HighLines(LineCollection):
     dataset : Dataset
         The starting dataset to morph into other shapes.
     """
-
     name = 'high_lines'
 
-    def __init__(self, dataset: Dataset) -> None:
-        x_bounds = dataset.data_bounds.x_bounds
-        y_bounds = dataset.data_bounds.y_bounds
-
-        offset = y_bounds.range / 5
-        lower = y_bounds[0] + offset
-        upper = y_bounds[1] - offset
-
-        super().__init__(
-            [[x_bounds[0], lower], [x_bounds[1], lower]],
-            [[x_bounds[0], upper], [x_bounds[1], upper]],
-        )
+    def __init__(self, dataset: Dataset) ->None:
+        """TODO: Implement this function"""
+        lines = []
+        for x, y in zip(dataset.x, dataset.y):
+            lines.append([(x, 0), (x, y)])  # vertical lines from baseline to data points
+        super().__init__(lines)
