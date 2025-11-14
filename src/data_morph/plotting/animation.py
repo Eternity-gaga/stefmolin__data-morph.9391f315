@@ -69,9 +69,8 @@ def stitch_gif_animation(
             Path(img).unlink()
 
 
-def check_step(
-    easing_function: Callable[[int | float], int | float],
-) -> Callable[[int | float], int | float]:
+def check_step(easing_function: Callable[[int | float], int | float]
+    ) ->Callable[[int | float], int | float]:
     """
     Decorator to check if the step is a float or int and if it is between 0 and 1.
 
@@ -85,26 +84,13 @@ def check_step(
     Callable
         The easing function with the check for the step.
     """
-
     @wraps(easing_function)
     def wrapper(step: int | float) -> int | float:
-        """
-        Wrapper function to check the step.
-
-        Parameters
-        ----------
-        step : int or float
-            The current step of the animation, from 0 to 1.
-
-        Returns
-        -------
-        int or float
-            The eased value at the current step, from 0.0 to 1.0.
-        """
-        if not (isinstance(step, (int, float)) and 0 <= step <= 1):
-            raise ValueError('Step must be an integer or float, between 0 and 1.')
+        if not isinstance(step, (int, float)):
+            raise ValueError(f"Step must be int or float, got {type(step)}")
+        if not 0 <= step <= 1:
+            raise ValueError(f"Step must be between 0 and 1, got {step}")
         return easing_function(step)
-
     return wrapper
 
 
