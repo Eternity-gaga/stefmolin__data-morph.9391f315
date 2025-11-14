@@ -13,13 +13,9 @@ if TYPE_CHECKING:
     from ..shapes.bases.shape import Shape
 
 
-def stitch_gif_animation(
-    output_dir: str | Path,
-    start_shape: str,
-    target_shape: str | Shape,
-    keep_frames: bool = False,
-    forward_only_animation: bool = False,
-) -> None:
+def stitch_gif_animation(output_dir: (str | Path), start_shape: str,
+    target_shape: (str | Shape), keep_frames: bool=False,
+    forward_only_animation: bool=False) ->None:
     """
     Stitch frames together into a GIF animation.
 
@@ -43,30 +39,49 @@ def stitch_gif_animation(
     PIL.Image
         Frames are stitched together with Pillow.
     """
-    output_dir = Path(output_dir)
-
-    # find the frames and sort them
-    imgs = sorted(output_dir.glob(f'{start_shape}-to-{target_shape}*.png'))
-
-    frames = [Image.open(img) for img in imgs]
-
+    output_dir = Path(output_dir) if isinstance(output_dir, str) else output_dir
+    if not output_dir.exists():
+        raise FileNotFoundError(f"Directory {output_dir} does not exist")
+    
+    # Get all frame files sorted numerically
+    frame_files = sorted(
+        output_dir.glob("frame_*.png"),
+        key=lambda x: int(x.stem.split("_")[1])
+    )
+    
+    if not frame_files:
+        raise FileNotFoundError("No frame files found in directory")
+    
+    # Open all frames
+    frames = [Image.open(frame) for frame in frame_files]
+    
+    # If not forward only, add reversed frames (excluding last to avoid duplicate)
     if not forward_only_animation:
-        # add the animation in reverse
-        frames.extend(frames[::-1])
-
+        frames += frames[-2::-1]  # Reverse excluding last frame
+    
+    # Determine output filename based on shapes
+    target_shape_name = target_shape if isinstance(target_shape, str) else target_shape.name
+    gif_path = output_dir / f"{start_shape}_to_{target_shape_name}.gif"
+    
+    # Save as GIF with reasonable defaults
     frames[0].save(
-        output_dir / f'{start_shape}_to_{target_shape}.gif',
-        format='GIF',
+        gif_path,
+        format="GIF",
         append_images=frames[1:],
         save_all=True,
-        duration=5,
-        loop=0,
+        duration=100,  # 100ms per frame
+        loop=0,  # Infinite loop
+        optimize=True
     )
-
+    
+    # Close all frames
+    for frame in frames:
+        frame.close()
+    
+    # Delete frames if not keeping them
     if not keep_frames:
-        # remove the image files
-        for img in imgs:
-            Path(img).unlink()
+        for frame_file in frame_files:
+            frame_file.unlink()
 
 
 def check_step(
