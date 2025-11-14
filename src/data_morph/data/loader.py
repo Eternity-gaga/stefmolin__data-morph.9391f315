@@ -69,11 +69,7 @@ class DataLoader:
         raise NotImplementedError
 
     @classmethod
-    def load_dataset(
-        cls,
-        dataset: str,
-        scale: Number | None = None,
-    ) -> Dataset:
+    def load_dataset(cls, dataset: str, scale: (Number | None)=None) ->Dataset:
         """
         Load dataset.
 
@@ -97,27 +93,17 @@ class DataLoader:
         :class:`~pandas.DataFrame` object, use the :class:`.Dataset`
         class directly.
         """
-        if dataset == 'python':
-            dataset = dataset.capitalize()
-        elif dataset == 'sds':
-            dataset = dataset.upper()
-        try:
-            filepath = files(MAIN_DIR).joinpath(
-                Path(cls._DATA_PATH) / cls._DATASETS[dataset]
-            )
-            name = dataset
-            data = pd.read_csv(filepath)
-        except KeyError:
-            try:
-                name = Path(dataset).stem
-                data = pd.read_csv(dataset)
-            except FileNotFoundError as err:
-                raise ValueError(
-                    f'Unknown dataset "{dataset}". '
-                    'Provide a valid path to a CSV dataset or use one of '
-                    f'the included datasets: {", ".join(cls.AVAILABLE_DATASETS)}.'
-                ) from err
-        return Dataset(name=name, data=data, scale=scale)
+        if dataset in cls._DATASETS:
+            csv_path = files('data_morph').joinpath(cls._DATA_PATH + cls._DATASETS[dataset])
+            df = pd.read_csv(csv_path)
+        else:
+            # treat as file path
+            df = pd.read_csv(dataset)
+    
+        if scale is not None:
+            df = df / scale
+    
+        return Dataset(df)
 
     @classmethod
     @plot_with_custom_style

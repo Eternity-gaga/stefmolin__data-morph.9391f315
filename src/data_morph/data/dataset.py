@@ -124,7 +124,7 @@ class Dataset:
         plot_bounds.align_aspect_ratio()
         return plot_bounds
 
-    def _scale_data(self, data: pd.DataFrame, scale: Number) -> pd.DataFrame:
+    def _scale_data(self, data: pd.DataFrame, scale: Number) ->pd.DataFrame:
         """
         Apply scaling to the data.
 
@@ -141,19 +141,12 @@ class Dataset:
         pandas.DataFrame
             The scaled data.
         """
-        if scale is None:
-            self._scaled = False
-            return data
-
-        if isinstance(scale, bool) or not isinstance(scale, Number):
-            raise TypeError('scale must be a numeric value.')
-
-        if not scale:
-            raise ValueError('scale must be non-zero.')
-
-        scaled_data = data.assign(x=data.x.div(scale), y=data.y.div(scale))
-        self._scaled = True
-        return scaled_data
+        if scale is not None:
+            scaled_data = data.copy()
+            scaled_data['x'] = scaled_data['x'] / scale
+            scaled_data['y'] = scaled_data['y'] / scale
+            return scaled_data
+        return data
 
     def _validate_data(self, data: pd.DataFrame) -> pd.DataFrame:
         """
