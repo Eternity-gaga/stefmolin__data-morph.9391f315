@@ -274,16 +274,9 @@ class DataMorpher:
             == 0
         )
 
-    def _perturb(
-        self,
-        data: pd.DataFrame,
-        target_shape: Shape,
-        *,
-        shake: Number,
-        allowed_dist: Number,
-        temp: Number,
-        bounds: BoundingBox,
-    ) -> pd.DataFrame:
+    def _perturb(self, data: pd.DataFrame, target_shape: Shape, *, shake:
+        Number, allowed_dist: Number, temp: Number, bounds: BoundingBox
+        ) ->pd.DataFrame:
         """
         Perform one round of perturbation.
 
@@ -310,30 +303,40 @@ class DataMorpher:
         pandas.DataFrame
             The input dataset with one point perturbed.
         """
-        row = self._rng.integers(0, len(data))
-        initial_x, initial_y = data.to_numpy()[row]
-
-        # this is the simulated annealing step, if "do_bad", then we are willing to
-        # accept a new state which is worse than the current one
-        do_bad = self._rng.random() < temp
-
-        done = False
-        while not done:
-            jitter_x, jitter_y = self._rng.normal(loc=0, scale=shake, size=2)
-            new_x = initial_x + jitter_x
-            new_y = initial_y + jitter_y
-
-            old_dist = target_shape.distance(initial_x, initial_y)
-            new_dist = target_shape.distance(new_x, new_y)
-
-            close_enough = new_dist < old_dist or new_dist < allowed_dist or do_bad
-            within_bounds = [new_x, new_y] in bounds
-            done = close_enough and within_bounds
-
-        data.loc[row, 'x'] = new_x
-        data.loc[row, 'y'] = new_y
-
-        return data
+        # Make a copy of the data to modify
+        perturbed_data = data.copy()
+    
+        # Randomly select a point to perturb
+        idx = self._rng.integers(0, len(data))
+        x, y = data.iloc[idx, 0], data.iloc[idx, 1]
+    
+        # Generate random perturbations
+        dx = self._rng.normal(0, shake)
+        dy = self._rng.normal(0, shake)
+    
+        # Calculate new position
+        new_x = x + dx
+        new_y = y + dy
+    
+        # Check if new position is within bounds
+        if (bounds.x_bounds[0] <= new_x <= bounds.x_bounds[1] and 
+            bounds.y_bounds[0] <= new_y <= bounds.y_bounds[1]):
+        
+            # Check distance to target shape
+            dist_to_target = target_shape.distance(new_x, new_y)
+        
+            if dist_to_target <= allowed_dist:
+                # Calculate probability of accepting this move
+                # (using simulated annealing)
+                current_dist = target_shape.distance(x, y)
+                delta = dist_to_target - current_dist
+            
+                # Always accept if better, sometimes if worse
+                if delta <= 0 or self._rng.random() < np.exp(-delta / temp):
+                    perturbed_data.iloc[idx, 0] = new_x
+                    perturbed_data.iloc[idx, 1] = new_y
+    
+        return perturbed_data
 
     def morph(
         self,
