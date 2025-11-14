@@ -76,7 +76,7 @@ class Shape(ABC):
         raise NotImplementedError
 
     @staticmethod
-    def _euclidean_distance(a: Iterable[Number], b: Iterable[Number]) -> float:
+    def _euclidean_distance(a: Iterable[Number], b: Iterable[Number]) ->float:
         """
         Calculate the Euclidean distance between points a and b.
 
@@ -94,7 +94,9 @@ class Shape(ABC):
         --------
         numpy.linalg.norm : Euclidean distance calculation.
         """
-        return np.linalg.norm(a - b)
+        a1, a2 = a
+        b1, b2 = b
+        return ((a1 - b1) ** 2 + (a2 - b2) ** 2) ** 0.5
 
     def _recursive_repr(self, attr: str | None = None) -> str:
         """
