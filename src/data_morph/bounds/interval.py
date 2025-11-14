@@ -135,8 +135,6 @@ class Interval:
         """
         if isinstance(value, bool) or not isinstance(value, Number) or value is None:
             raise TypeError('value must be a numeric value')
-        if not value:
-            raise ValueError('value must be non-zero')
 
         offset = value / 2
         self._bounds[0] -= offset
