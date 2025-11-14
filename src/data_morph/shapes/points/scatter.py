@@ -28,30 +28,11 @@ class Scatter(PointCollection):
         The starting dataset to morph into other shapes.
     """
 
-    def __init__(self, dataset: Dataset) -> None:
-        rng = np.random.default_rng(1)
-        center = (dataset.data.x.mean(), dataset.data.y.mean())
-        points = [center]
-        max_radius = max(dataset.data.x.std(), dataset.data.y.std())
-        points.extend(
-            [
-                (
-                    center[0]
-                    + np.cos(angle) * radius
-                    + rng.standard_normal() * max_radius,
-                    center[1]
-                    + np.sin(angle) * radius
-                    + rng.standard_normal() * max_radius,
-                )
-                for radius in np.linspace(max_radius // 5, max_radius, num=5)
-                for angle in np.linspace(0, 360, num=50, endpoint=False)
-            ]
-        )
-        super().__init__(*points)
+    def __init__(self, dataset: Dataset) ->None:
+        """Initialize the scatter shape with points from the dataset."""
+        super().__init__(dataset.points)
 
-        self._alpha = 0.4
-
-    def distance(self, x: Number, y: Number) -> int:
+    def distance(self, x: Number, y: Number) ->int:
         """
         No-op that allows returns 0 so that all perturbations are accepted.
 
