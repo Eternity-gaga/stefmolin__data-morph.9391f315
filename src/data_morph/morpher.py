@@ -421,13 +421,6 @@ class DataMorpher:
             ):
                 raise ValueError(f'{name} must be a number >= 0 and <= 1.')
 
-        for name, min_value, max_value in [
-            ('temp', min_temp, max_temp),
-            ('shake', min_shake, max_shake),
-        ]:
-            if min_value >= max_value:
-                raise ValueError(f'max_{name} must be greater than min_{name}.')
-
         if (
             isinstance(allowed_dist, bool)
             or not isinstance(allowed_dist, Number)
