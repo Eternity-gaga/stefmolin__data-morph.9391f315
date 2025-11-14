@@ -70,7 +70,7 @@ class Circle(Shape):
         )
 
     @plot_with_custom_style
-    def plot(self, ax: Axes | None = None) -> Axes:
+    def plot(self, ax: (Axes | None)=None) ->Axes:
         """
         Plot the shape.
 
@@ -84,12 +84,23 @@ class Circle(Shape):
         matplotlib.axes.Axes
             The :class:`~matplotlib.axes.Axes` object containing the plot.
         """
-        if not ax:
-            fig, ax = plt.subplots(layout='constrained')
-            fig.get_layout_engine().set(w_pad=0.2, h_pad=0.2)
-        _ = ax.axis('equal')
-        _ = ax.add_patch(plt.Circle(self.center, self.radius, ec='k', fill=False))
-        _ = ax.autoscale()
+        if ax is None:
+            _, ax = plt.subplots()
+    
+        circle = plt.Circle(
+            (self.center[0], self.center[1]),
+            self.radius,
+            fill=False,
+            edgecolor='black',
+            linewidth=2
+        )
+        ax.add_patch(circle)
+    
+        # Set equal aspect ratio and adjust limits
+        ax.set_aspect('equal')
+        ax.set_xlim(self.center[0] - self.radius * 1.1, self.center[0] + self.radius * 1.1)
+        ax.set_ylim(self.center[1] - self.radius * 1.1, self.center[1] + self.radius * 1.1)
+    
         return ax
 
 
