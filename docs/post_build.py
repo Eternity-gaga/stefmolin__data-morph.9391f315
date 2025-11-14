@@ -29,7 +29,7 @@ def determine_versions():
     elif docs_version_group >= last_minor_release:
         version_match = 'stable'
     else:
-        version_match = f'{docs_version.major}.{docs_version.minor}'
+        pass
     return version_match, docs_version_group
 
 
