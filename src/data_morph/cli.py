@@ -222,8 +222,6 @@ def main(argv: Sequence[str] | None = None) -> None:
         the command line.
     """
 
-    args = generate_parser().parse_args(argv)
-
     target_shapes = (
         ShapeFactory.AVAILABLE_SHAPES
         if args.target_shape == 'all' or 'all' in args.target_shape
@@ -240,16 +238,6 @@ def main(argv: Sequence[str] | None = None) -> None:
         print(f"Processing starter shape '{dataset.name}'", file=sys.stderr)
 
         shape_factory = ShapeFactory(dataset)
-        morpher = DataMorpher(
-            decimals=args.decimals,
-            output_dir=args.output_dir,
-            write_data=args.write_data,
-            seed=args.seed,
-            keep_frames=args.keep_frames,
-            forward_only_animation=args.forward_only,
-            num_frames=100,
-            in_notebook=False,
-        )
 
         total_shapes = len(target_shapes)
         for i, target_shape in enumerate(target_shapes, start=1):
