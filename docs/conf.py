@@ -155,9 +155,23 @@ html_sidebars = {
 
 # -- sphinx adjustments --------------------------------------------------
 def skip(app, what, name, obj, would_skip, options):
-    if name.startswith('_'):
+    """Determine whether a member should be skipped in documentation.
+    
+    Args:
+        app: Sphinx application object
+        what: The type of the object (module, class, etc.)
+        name: The name of the object
+        obj: The object itself
+        would_skip: Current skip status (True means it would be skipped)
+        options: The autodoc options
+        
+    Returns:
+        bool: True to skip the member, False to include it
+    """
+    if would_skip:
+        # Maintain default skip behavior for private/special members
         return True
-    return would_skip
+    return False
 
 
 def docstring_strip(app, what, name, obj, options, lines):
