@@ -224,8 +224,7 @@ class DataMorpher:
                     plot(
                         data,
                         save_to=(
-                            self.output_dir
-                            / f'{base_file_name}-image-{frame_number:03d}.png'
+                            self.output_dir / f'{base_file_name}-image-{frame_number:03d}.png'
                         ),
                         decimals=self.decimals,
                         x_bounds=bounds.x_bounds,
