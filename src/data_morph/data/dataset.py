@@ -230,7 +230,7 @@ class Dataset:
             ax.add_patch(
                 plt.Rectangle(
                     data_rectangle,
-                    width=self.data_bounds.x_bounds.range + x_offset * 2,
+                    width=self.data_bounds.x_bounds.range + 2,
                     height=self.data_bounds.y_bounds.range + y_offset * 2,
                     ec='blue',
                     linewidth=2,
@@ -239,7 +239,7 @@ class Dataset:
             )
             ax.text(
                 (self.data.x.max() + self.data.x.min()) / 2,
-                self.data.y.max() + self.data_bounds.y_bounds.range / scale_base,
+                self.data.y.max() + scale_base,
                 'DATA BOUNDS',
                 color='blue',
                 va='bottom',
