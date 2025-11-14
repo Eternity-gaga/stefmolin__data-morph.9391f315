@@ -69,25 +69,6 @@ class Dataset:
         self.plot_bounds: BoundingBox = self._derive_plotting_bounds()
         """BoundingBox: The bounds to use when plotting the morphed data."""
 
-    def __repr__(self) -> str:
-        return f'<{self.__class__.__name__} name={self.name} scaled={self._scaled}>'
-
-    def _derive_data_bounds(self) -> BoundingBox:
-        """
-        Derive bounds based on the data.
-
-        Returns
-        -------
-        BoundingBox
-            The bounds of the data.
-        """
-        return BoundingBox(
-            *[
-                Interval([self.data[dim].min(), self.data[dim].max()], inclusive=False)
-                for dim in self._REQUIRED_COLUMNS
-            ]
-        )
-
     def _derive_morphing_bounds(self) -> BoundingBox:
         """
         Derive morphing bounds based on the data.
