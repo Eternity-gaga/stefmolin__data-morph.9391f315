@@ -130,7 +130,7 @@ class BoundingBox:
             self.adjust_bounds(y=diff)
 
     @property
-    def aspect_ratio(self) -> Number:
+    def aspect_ratio(self) ->Number:
         """
         Calculate the aspect ratio of the bounding box.
 
@@ -139,7 +139,8 @@ class BoundingBox:
         numbers.Number
             The range in the x direction divided by the range in the y direction.
         """
-        x_range, y_range = self.range
+        x_range = self.x_bounds.range
+        y_range = self.y_bounds.range
         return x_range / y_range
 
     def clone(self) -> BoundingBox:
