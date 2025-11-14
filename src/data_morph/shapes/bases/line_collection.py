@@ -41,7 +41,7 @@ class LineCollection(Shape):
     def __repr__(self) -> str:
         return self._recursive_repr('lines')
 
-    def distance(self, x: Number, y: Number) -> float:
+    def distance(self, x: Number, y: Number) ->float:
         """
         Calculate the minimum distance from the lines of this shape
         to a point (x, y).
@@ -64,42 +64,35 @@ class LineCollection(Shape):
         .. _this Stack Overflow answer: https://stackoverflow.com/a/58781995
         """
         point = np.array([x, y])
-
-        start_points = self.lines[:, 0, :]
-        end_points = self.lines[:, 1, :]
-
-        tangent_vector = end_points - start_points
-        normalized_tangent_vectors = np.divide(
-            tangent_vector,
-            np.hypot(tangent_vector[:, 0], tangent_vector[:, 1]).reshape(-1, 1),
-        )
-
-        # row-wise dot products of 2D vectors
-        signed_parallel_distance_start = np.multiply(
-            start_points - point, normalized_tangent_vectors
-        ).sum(axis=1)
-        signed_parallel_distance_end = np.multiply(
-            point - end_points, normalized_tangent_vectors
-        ).sum(axis=1)
-
-        clamped_parallel_distance = np.maximum.reduce(
-            [
-                signed_parallel_distance_start,
-                signed_parallel_distance_end,
-                np.zeros(signed_parallel_distance_start.shape[0]),
-            ]
-        )
-
-        # row-wise cross products of 2D vectors
-        diff = point - start_points
-        perpendicular_distance_component = (
-            diff[..., 0] * normalized_tangent_vectors[..., 1]
-            - diff[..., 1] * normalized_tangent_vectors[..., 0]
-        )
-
-        return np.min(
-            np.hypot(clamped_parallel_distance, perpendicular_distance_component)
-        )
+        min_distance = np.inf
+    
+        for line in self.lines:
+            # Get start and end points of the line segment
+            p1, p2 = np.array(line[0]), np.array(line[1])
+        
+            # Vector from p1 to p2
+            line_vec = p2 - p1
+            # Vector from p1 to the point
+            point_vec = point - p1
+        
+            # Calculate projection of point_vec onto line_vec
+            line_length = np.dot(line_vec, line_vec)
+            if line_length == 0:  # Shouldn't happen due to __init__ check
+                continue
+            
+            projection = np.dot(point_vec, line_vec) / line_length
+            projection = np.clip(projection, 0, 1)  # Clamp to line segment
+        
+            # Find closest point on line segment to the point
+            closest_point = p1 + projection * line_vec
+        
+            # Calculate distance to closest point
+            dist = np.linalg.norm(point - closest_point)
+        
+            if dist < min_distance:
+                min_distance = dist
+            
+        return float(min_distance)
 
     @plot_with_custom_style
     def plot(self, ax: Axes | None = None) -> Axes:

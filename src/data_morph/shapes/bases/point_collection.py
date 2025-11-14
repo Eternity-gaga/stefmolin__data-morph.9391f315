@@ -27,12 +27,9 @@ class PointCollection(Shape):
         An iterable of (x, y) values representing an arrangement of points.
     """
 
-    def __init__(self, *points: Iterable[Number]) -> None:
+    def __init__(self, *points: Iterable[Number]) ->None:
+        """TODO: Implement this function"""
         self.points = np.array(points)
-        """numpy.ndarray: An array of (x, y) values
-        representing an arrangement of points."""
-
-        self._alpha = 1
 
     def __repr__(self) -> str:
         return f'<{self.__class__.__name__} of {len(self.points)} points>'
