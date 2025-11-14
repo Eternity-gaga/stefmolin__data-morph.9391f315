@@ -29,17 +29,11 @@ class LineCollection(Shape):
     """
 
     def __init__(self, *lines: Iterable[Iterable[Number]]) -> None:
-        # check that lines with the same starting and ending points raise an error
-        for line in lines:
-            if np.allclose(*line):
-                raise ValueError(f'Line {line} has the same start and end point')
-
-        self.lines = np.array(lines)
-        """Iterable[Iterable[numbers.Number]]: An iterable
-        of two (x, y) pairs representing the endpoints of a line."""
+        self.lines = [np.array(line, dtype=float) for line in lines]
 
     def __repr__(self) -> str:
-        return self._recursive_repr('lines')
+        lines_str = ", ".join(str(line.tolist()) for line in self.lines)
+        return f"LineCollection({lines_str})"
 
     def distance(self, x: Number, y: Number) -> float:
         """
@@ -64,45 +58,35 @@ class LineCollection(Shape):
         .. _this Stack Overflow answer: https://stackoverflow.com/a/58781995
         """
         point = np.array([x, y])
-
-        start_points = self.lines[:, 0, :]
-        end_points = self.lines[:, 1, :]
-
-        tangent_vector = end_points - start_points
-        normalized_tangent_vectors = np.divide(
-            tangent_vector,
-            np.hypot(tangent_vector[:, 0], tangent_vector[:, 1]).reshape(-1, 1),
-        )
-
-        # row-wise dot products of 2D vectors
-        signed_parallel_distance_start = np.multiply(
-            start_points - point, normalized_tangent_vectors
-        ).sum(axis=1)
-        signed_parallel_distance_end = np.multiply(
-            point - end_points, normalized_tangent_vectors
-        ).sum(axis=1)
-
-        clamped_parallel_distance = np.maximum.reduce(
-            [
-                signed_parallel_distance_start,
-                signed_parallel_distance_end,
-                np.zeros(signed_parallel_distance_start.shape[0]),
-            ]
-        )
-
-        # row-wise cross products of 2D vectors
-        diff = point - start_points
-        perpendicular_distance_component = (
-            diff[..., 0] * normalized_tangent_vectors[..., 1]
-            - diff[..., 1] * normalized_tangent_vectors[..., 0]
-        )
-
-        return np.min(
-            np.hypot(clamped_parallel_distance, perpendicular_distance_component)
-        )
+        min_distance = float('inf')
+        
+        for line in self.lines:
+            # Line segment points
+            a = line[0]
+            b = line[1]
+            
+            # Vector AB
+            ab = b - a
+            # Vector AP
+            ap = point - a
+            
+            # Projection of AP onto AB
+            projection = np.dot(ap, ab) / np.dot(ab, ab)
+            
+            if projection < 0:  # Closest to point A
+                distance = np.linalg.norm(point - a)
+            elif projection > 1:  # Closest to point B
+                distance = np.linalg.norm(point - b)
+            else:  # Closest to projection point on AB
+                distance = np.linalg.norm(ap - projection * ab)
+                
+            if distance < min_distance:
+                min_distance = distance
+                
+        return min_distance
 
     @plot_with_custom_style
-    def plot(self, ax: Axes | None = None) -> Axes:
+    def plot(self, ax: (Axes | None) = None) -> Axes:
         """
         Plot the shape.
 
@@ -116,10 +100,10 @@ class LineCollection(Shape):
         matplotlib.axes.Axes
             The :class:`~matplotlib.axes.Axes` object containing the plot.
         """
-        if not ax:
-            fig, ax = plt.subplots(layout='constrained')
-            fig.get_layout_engine().set(w_pad=0.2, h_pad=0.2)
-        _ = ax.axis('equal')
-        for start, end in self.lines:
-            ax.plot(*list(zip(start, end)), 'k-')
+        if ax is None:
+            ax = plt.gca()
+            
+        for line in self.lines:
+            ax.plot(line[:, 0], line[:, 1], 'k-')
+            
         return ax
