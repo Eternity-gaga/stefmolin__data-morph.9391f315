@@ -45,9 +45,6 @@ def stitch_gif_animation(
     """
     output_dir = Path(output_dir)
 
-    # find the frames and sort them
-    imgs = sorted(output_dir.glob(f'{start_shape}-to-{target_shape}*.png'))
-
     frames = [Image.open(img) for img in imgs]
 
     if not forward_only_animation:
