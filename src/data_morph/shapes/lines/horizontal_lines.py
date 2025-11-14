@@ -25,16 +25,19 @@ class HorizontalLines(LineCollection):
     dataset : Dataset
         The starting dataset to morph into other shapes.
     """
-
     name = 'h_lines'
 
-    def __init__(self, dataset: Dataset) -> None:
-        x_bounds = dataset.data_bounds.x_bounds
-        y_bounds = dataset.data_bounds.y_bounds
-
-        super().__init__(
-            *[
-                [[x_bounds[0], y], [x_bounds[1], y]]
-                for y in np.linspace(y_bounds[0], y_bounds[1], 5)
-            ]
-        )
+    def __init__(self, dataset: Dataset) ->None:
+        """TODO: Implement this function"""
+        x_min, x_max = np.min(dataset.x), np.max(dataset.x)
+        y_min, y_max = np.min(dataset.y), np.max(dataset.y)
+        
+        # Create 10 horizontal lines evenly spaced in the y-range
+        y_values = np.linspace(y_min, y_max, 10)
+        
+        # Each line is a pair of points spanning the x-range at a constant y
+        lines = []
+        for y in y_values:
+            lines.append([[x_min, y], [x_max, y]])
+            
+        super().__init__(dataset, lines)
