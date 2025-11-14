@@ -97,10 +97,6 @@ class DataLoader:
         :class:`~pandas.DataFrame` object, use the :class:`.Dataset`
         class directly.
         """
-        if dataset == 'python':
-            dataset = dataset.capitalize()
-        elif dataset == 'sds':
-            dataset = dataset.upper()
         try:
             filepath = files(MAIN_DIR).joinpath(
                 Path(cls._DATA_PATH) / cls._DATASETS[dataset]
