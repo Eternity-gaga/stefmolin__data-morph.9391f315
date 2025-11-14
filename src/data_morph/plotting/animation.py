@@ -127,7 +127,7 @@ def ease_in_sine(step: int | float) -> float:
 
 
 @check_step
-def ease_out_sine(step: int | float) -> float:
+def ease_out_sine(step: (int | float)) ->float:
     """
     An ease-out sinusoidal function to generate animation steps (fast to slow).
 
@@ -141,6 +141,7 @@ def ease_out_sine(step: int | float) -> float:
     float
         The eased value at the current step, from 0.0 to 1.0.
     """
+    """TODO: Implement this function"""
     return math.sin(step * math.pi / 2)
 
 
