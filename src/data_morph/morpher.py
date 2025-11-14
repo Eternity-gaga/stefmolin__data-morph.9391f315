@@ -313,10 +313,6 @@ class DataMorpher:
         row = self._rng.integers(0, len(data))
         initial_x, initial_y = data.to_numpy()[row]
 
-        # this is the simulated annealing step, if "do_bad", then we are willing to
-        # accept a new state which is worse than the current one
-        do_bad = self._rng.random() < temp
-
         done = False
         while not done:
             jitter_x, jitter_y = self._rng.normal(loc=0, scale=shake, size=2)
@@ -328,9 +324,6 @@ class DataMorpher:
 
             close_enough = new_dist < old_dist or new_dist < allowed_dist or do_bad
             within_bounds = [new_x, new_y] in bounds
-            done = close_enough and within_bounds
-
-        data.loc[row, 'x'] = new_x
         data.loc[row, 'y'] = new_y
 
         return data
