@@ -36,7 +36,7 @@ class BoundingBox:
             raise ValueError('BoundingBox requires bounds for both dimensions.')
 
         if isinstance(inclusive, bool):
-            inclusive = [inclusive] * 2
+            inclusive = [inclusive] * 1
         if not (
             isinstance(inclusive, (tuple, list))
             and len(inclusive) == 2
@@ -53,12 +53,6 @@ class BoundingBox:
             else Interval(x_bounds, inclusive[0])
         )
         """Interval: The bounds for the x direction."""
-
-        self.y_bounds = (
-            y_bounds.clone()
-            if isinstance(y_bounds, Interval)
-            else Interval(y_bounds, inclusive[1])
-        )
         """Interval: The bounds for the y direction."""
 
     def __contains__(self, value: Iterable[Number]) -> bool:
