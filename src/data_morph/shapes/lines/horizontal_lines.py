@@ -28,13 +28,13 @@ class HorizontalLines(LineCollection):
 
     name = 'h_lines'
 
-    def __init__(self, dataset: Dataset) -> None:
-        x_bounds = dataset.data_bounds.x_bounds
-        y_bounds = dataset.data_bounds.y_bounds
-
-        super().__init__(
-            *[
-                [[x_bounds[0], y], [x_bounds[1], y]]
-                for y in np.linspace(y_bounds[0], y_bounds[1], 5)
-            ]
-        )
+    def __init__(self, dataset: Dataset) ->None:
+        """Initialize the horizontal lines shape based on the input dataset."""
+        x_min, x_max = np.min(dataset.x), np.max(dataset.x)
+        y_values = np.linspace(np.min(dataset.y), np.max(dataset.y), num=len(dataset.y))
+    
+        lines = []
+        for y in y_values:
+            lines.append([(x_min, y), (x_max, y)])
+    
+        super().__init__(lines)
