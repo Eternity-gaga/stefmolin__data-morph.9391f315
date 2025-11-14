@@ -65,9 +65,6 @@ class DataLoader:
     """list[str]: List of available built-in starter datasets,
     which can be visualized with :meth:`plot_available_datasets`."""
 
-    def __init__(self) -> None:
-        raise NotImplementedError
-
     @classmethod
     def load_dataset(
         cls,
