@@ -28,8 +28,8 @@ class BoundingBox:
 
     def __init__(
         self,
-        x_bounds: Interval | Iterable[Number],
-        y_bounds: Interval | Iterable[Number],
+        x_bounds: Iterable[Number] | Interval,
+        y_bounds: Iterable[Number] | Interval,
         inclusive: Iterable[bool] = False,
     ) -> None:
         if x_bounds is None or y_bounds is None:
@@ -38,9 +38,9 @@ class BoundingBox:
         if isinstance(inclusive, bool):
             inclusive = [inclusive] * 2
         if not (
-            isinstance(inclusive, (tuple, list))
+            all(isinstance(x, bool) for x in inclusive)
+            and isinstance(inclusive, (tuple, list))
             and len(inclusive) == 2
-            and all(isinstance(x, bool) for x in inclusive)
         ):
             raise ValueError(
                 'inclusive must be an iterable of 2 Boolean values'
