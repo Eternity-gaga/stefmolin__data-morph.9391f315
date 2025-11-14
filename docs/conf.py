@@ -171,5 +171,6 @@ def docstring_strip(app, what, name, obj, options, lines):
 
 
 def setup(app):
+    """Connect custom functions to Sphinx events."""
     app.connect('autodoc-skip-member', skip)
     app.connect('autodoc-process-docstring', docstring_strip)
