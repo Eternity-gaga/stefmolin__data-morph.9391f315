@@ -58,6 +58,123 @@ class DataMorpher:
         By default, the animation will play forward and then reverse.
     """
 
+    def _perturb(
+        self,
+        data: pd.DataFrame,
+        target_shape: Shape,
+        *,
+        shake: Number,
+        allowed_dist: Number,
+        temp: Number,
+        bounds: BoundingBox,
+    ) -> pd.DataFrame:
+        """
+        Perform one round of perturbation.
+
+        Parameters
+        ----------
+        data : pandas.DataFrame
+            The data to perturb.
+        target_shape : Shape
+            The shape to morph the data into.
+        shake : numbers.Number
+            The standard deviation of random movement applied in each direction,
+            sampled from a normal distribution with a mean of zero.
+        allowed_dist : numbers.Number
+            The farthest apart the perturbed points can be from the target shape.
+        temp : numbers.Number
+            The temperature for simulated annealing. The higher the temperature
+            the more we are willing to accept perturbations that might be worse than
+            what we had before. The goal is to avoid local optima.
+        bounds : BoundingBox
+            The minimum/maximum x/y values.
+
+        Returns
+        -------
+        pandas.DataFrame
+            The input dataset with one point perturbed.
+        """
+        row = self._rng.integers(0, len(data))
+        initial_x, initial_y = data.to_numpy()[row]
+
+        # this is the simulated annealing step, if "do_bad", then we are willing to
+        # accept a new state which is worse than the current one
+        do_bad = self._rng.random() < temp
+
+        done = False
+        while not done:
+            jitter_x, jitter_y = self._rng.normal(loc=0, scale=shake, size=2)
+            new_x = initial_x + jitter_x
+            new_y = initial_y + jitter_y
+
+            old_dist = target_shape.distance(initial_x, initial_y)
+            new_dist = target_shape.distance(new_x, new_y)
+
+            close_enough = new_dist < old_dist or new_dist < allowed_dist or do_bad
+            within_bounds = [new_x, new_y] in bounds
+            done = close_enough and within_bounds
+
+        data.loc[row, 'x'] = new_x
+        data.loc[row, 'y'] = new_y
+
+        return data
+
+    def _record_frames(
+        self,
+        data: pd.DataFrame,
+        bounds: BoundingBox,
+        base_file_name: str,
+        count: int,
+        frame_number: int,
+    ) -> int:
+        """
+        Record frame data as a plot and, when :attr:`write_data` is ``True``, as a CSV file.
+
+        Parameters
+        ----------
+        data : pandas.DataFrame
+            The DataFrame of the data for morphing.
+        bounds : BoundingBox
+            The plotting limits.
+        base_file_name : str
+            The prefix to the file names for both the PNG and GIF files.
+        count : int
+            The number of frames to record with the data.
+        frame_number : int
+            The starting frame number.
+
+        Returns
+        -------
+        int
+            The next frame number available for recording.
+        """
+        if self.write_images or self.write_data:
+            is_start = frame_number == 0
+            for _ in range(count):
+                if self.write_images:
+                    plot(
+                        data,
+                        save_to=(
+                            self.output_dir
+                            / f'{base_file_name}-image-{frame_number:03d}.png'
+                        ),
+                        decimals=self.decimals,
+                        x_bounds=bounds.x_bounds,
+                        y_bounds=bounds.y_bounds,
+                        dpi=150,
+                    )
+                if (
+                    self.write_data and not is_start
+                ):  # don't write data for the initial frame (input data)
+                    data.to_csv(
+                        self.output_dir
+                        / f'{base_file_name}-data-{frame_number:03d}.csv',
+                        index=False,
+                    )
+
+                frame_number += 1
+        return frame_number
+
     def __init__(
         self,
         *,
@@ -188,62 +305,6 @@ class DataMorpher:
 
         return frames
 
-    def _record_frames(
-        self,
-        data: pd.DataFrame,
-        bounds: BoundingBox,
-        base_file_name: str,
-        count: int,
-        frame_number: int,
-    ) -> int:
-        """
-        Record frame data as a plot and, when :attr:`write_data` is ``True``, as a CSV file.
-
-        Parameters
-        ----------
-        data : pandas.DataFrame
-            The DataFrame of the data for morphing.
-        bounds : BoundingBox
-            The plotting limits.
-        base_file_name : str
-            The prefix to the file names for both the PNG and GIF files.
-        count : int
-            The number of frames to record with the data.
-        frame_number : int
-            The starting frame number.
-
-        Returns
-        -------
-        int
-            The next frame number available for recording.
-        """
-        if self.write_images or self.write_data:
-            is_start = frame_number == 0
-            for _ in range(count):
-                if self.write_images:
-                    plot(
-                        data,
-                        save_to=(
-                            self.output_dir
-                            / f'{base_file_name}-image-{frame_number:03d}.png'
-                        ),
-                        decimals=self.decimals,
-                        x_bounds=bounds.x_bounds,
-                        y_bounds=bounds.y_bounds,
-                        dpi=150,
-                    )
-                if (
-                    self.write_data and not is_start
-                ):  # don't write data for the initial frame (input data)
-                    data.to_csv(
-                        self.output_dir
-                        / f'{base_file_name}-data-{frame_number:03d}.csv',
-                        index=False,
-                    )
-
-                frame_number += 1
-        return frame_number
-
     def _is_close_enough(self, df1: pd.DataFrame, df2: pd.DataFrame) -> bool:
         """
         Check whether the statistics are within the acceptable bounds.
@@ -273,67 +334,6 @@ class DataMorpher:
             )
             == 0
         )
-
-    def _perturb(
-        self,
-        data: pd.DataFrame,
-        target_shape: Shape,
-        *,
-        shake: Number,
-        allowed_dist: Number,
-        temp: Number,
-        bounds: BoundingBox,
-    ) -> pd.DataFrame:
-        """
-        Perform one round of perturbation.
-
-        Parameters
-        ----------
-        data : pandas.DataFrame
-            The data to perturb.
-        target_shape : Shape
-            The shape to morph the data into.
-        shake : numbers.Number
-            The standard deviation of random movement applied in each direction,
-            sampled from a normal distribution with a mean of zero.
-        allowed_dist : numbers.Number
-            The farthest apart the perturbed points can be from the target shape.
-        temp : numbers.Number
-            The temperature for simulated annealing. The higher the temperature
-            the more we are willing to accept perturbations that might be worse than
-            what we had before. The goal is to avoid local optima.
-        bounds : BoundingBox
-            The minimum/maximum x/y values.
-
-        Returns
-        -------
-        pandas.DataFrame
-            The input dataset with one point perturbed.
-        """
-        row = self._rng.integers(0, len(data))
-        initial_x, initial_y = data.to_numpy()[row]
-
-        # this is the simulated annealing step, if "do_bad", then we are willing to
-        # accept a new state which is worse than the current one
-        do_bad = self._rng.random() < temp
-
-        done = False
-        while not done:
-            jitter_x, jitter_y = self._rng.normal(loc=0, scale=shake, size=2)
-            new_x = initial_x + jitter_x
-            new_y = initial_y + jitter_y
-
-            old_dist = target_shape.distance(initial_x, initial_y)
-            new_dist = target_shape.distance(new_x, new_y)
-
-            close_enough = new_dist < old_dist or new_dist < allowed_dist or do_bad
-            within_bounds = [new_x, new_y] in bounds
-            done = close_enough and within_bounds
-
-        data.loc[row, 'x'] = new_x
-        data.loc[row, 'y'] = new_y
-
-        return data
 
     def morph(
         self,
