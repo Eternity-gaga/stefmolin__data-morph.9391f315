@@ -244,7 +244,7 @@ class DataMorpher:
                 frame_number += 1
         return frame_number
 
-    def _is_close_enough(self, df1: pd.DataFrame, df2: pd.DataFrame) -> bool:
+    def _is_close_enough(self, df1: pd.DataFrame, df2: pd.DataFrame) ->bool:
         """
         Check whether the statistics are within the acceptable bounds.
 
@@ -260,19 +260,9 @@ class DataMorpher:
         bool
             Whether the values are the same to :attr:`decimals`.
         """
-        return np.all(
-            np.abs(
-                np.subtract(
-                    *(
-                        np.floor(
-                            np.array(get_summary_statistics(data)) * 10**self.decimals
-                        )
-                        for data in [df1, df2]
-                    )
-                )
-            )
-            == 0
-        )
+        stats1 = get_summary_statistics(df1).round(self.decimals)
+        stats2 = get_summary_statistics(df2).round(self.decimals)
+        return stats1.equals(stats2)
 
     def _perturb(
         self,
