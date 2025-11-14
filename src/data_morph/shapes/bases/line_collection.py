@@ -117,7 +117,6 @@ class LineCollection(Shape):
             The :class:`~matplotlib.axes.Axes` object containing the plot.
         """
         if not ax:
-            fig, ax = plt.subplots(layout='constrained')
             fig.get_layout_engine().set(w_pad=0.2, h_pad=0.2)
         _ = ax.axis('equal')
         for start, end in self.lines:

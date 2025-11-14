@@ -43,7 +43,7 @@ def plot_with_custom_style(plotting_function: Callable) -> Callable:
 
     @wraps(plotting_function)
     @style_context()
-    def plot_in_style(*args: Any, **kwargs: Any) -> Any:  # noqa: ANN401
+    def plot_in_style(*args: Any, **kwargs: Any) ->Any:
         """
         Use a context manager to set the plot style before running
         the plotting function.
