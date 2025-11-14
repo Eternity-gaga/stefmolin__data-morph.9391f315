@@ -63,8 +63,6 @@ class Interval:
         bool
             Whether the two :class:`.Interval` objects are equivalent.
         """
-        if not isinstance(other, Interval):
-            raise TypeError('Equality is only defined between Interval objects.')
         return self._bounds == other._bounds and self._inclusive == other._inclusive
 
     def __getitem__(self, index: int) -> Number:
