@@ -71,9 +71,8 @@ class Spade(PointCollection):
         return heart_points
 
     @staticmethod
-    def _get_base(
-        xmax: Number, x_shift: Number, y_shift: Number
-    ) -> tuple[np.ndarray, np.ndarray]:
+    def _get_base(xmax: Number, x_shift: Number, y_shift: Number) ->tuple[np.
+        ndarray, np.ndarray]:
         """
         Get the base of the spade.
 
@@ -91,26 +90,10 @@ class Spade(PointCollection):
         tuple[numpy.ndarray, numpy.ndarray]
             The *x* and *y* coordinates for the base of the spade.
         """
-        # line base
-        line_x = np.linspace(-6, 6, num=12)
-        line_y = np.repeat(-16, 12)
-
-        # left wing
-        left_x = np.linspace(-6, 0, num=12)
-        left_y = 0.278 * np.power(left_x + 6, 2) - 16
-
-        # right wing
-        right_x = np.linspace(0, 6, num=12)
-        right_y = 0.278 * np.power(right_x - 6, 2) - 16
-
-        # shift and scale the base and wing
-        base_x = np.concatenate((line_x, left_x, right_x), axis=0)
-        base_y = np.concatenate((line_y, left_y, right_y), axis=0)
-
-        # scale by the half the widest width of the spade
-        scale_factor = (xmax - x_shift) / 16
-
-        base_x = base_x * scale_factor + x_shift
-        base_y = base_y * scale_factor + y_shift
-
-        return base_x, base_y
+        # Create x coordinates from -xmax to xmax (shifted by x_shift)
+        x = np.linspace(-xmax, xmax, 100) + x_shift
+    
+        # Create y coordinates that are a fixed distance below y_shift
+        y = np.full_like(x, y_shift - xmax/2)
+    
+        return x, y
