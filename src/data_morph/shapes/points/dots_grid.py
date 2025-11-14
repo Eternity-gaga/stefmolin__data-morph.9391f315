@@ -25,16 +25,18 @@ class DotsGrid(PointCollection):
     dataset : Dataset
         The starting dataset to morph into other shapes.
     """
-
     name = 'dots'
 
-    def __init__(self, dataset: Dataset) -> None:
-        xlow, xhigh = dataset.data.x.quantile([0.05, 0.95]).tolist()
-        ylow, yhigh = dataset.data.y.quantile([0.05, 0.95]).tolist()
-
-        xmid = (xhigh + xlow) / 2
-        ymid = (yhigh + ylow) / 2
-
-        super().__init__(
-            *list(itertools.product([xlow, xmid, xhigh], [ylow, ymid, yhigh]))
-        )
+    def __init__(self, dataset: Dataset) ->None:
+        """TODO: Implement this function"""
+        x_min, x_max = dataset.x_bounds()
+        y_min, y_max = dataset.y_bounds()
+        
+        x_step = (x_max - x_min) / 2
+        y_step = (y_max - y_min) / 2
+        
+        x_coords = [x_min + i * x_step for i in range(3)]
+        y_coords = [y_min + i * y_step for i in range(3)]
+        
+        points = list(itertools.product(x_coords, y_coords))
+        super().__init__(points)
