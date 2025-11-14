@@ -67,7 +67,7 @@ class Interval:
             raise TypeError('Equality is only defined between Interval objects.')
         return self._bounds == other._bounds and self._inclusive == other._inclusive
 
-    def __getitem__(self, index: int) -> Number:
+    def __getitem__(self, index: int) ->Number:
         """
         Add support for indexing into the bounds.
 
@@ -81,6 +81,7 @@ class Interval:
         numbers.Number
             The value for the bounds at ``index``.
         """
+        """TODO: Implement this function"""
         return self._bounds[index]
 
     def __iter__(self) -> Number:
