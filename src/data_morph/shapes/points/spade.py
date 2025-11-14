@@ -46,7 +46,7 @@ class Spade(PointCollection):
         super().__init__(*np.stack([x, y], axis=1))
 
     @staticmethod
-    def _get_inverted_heart(dataset: Dataset, y_shift: Number) -> np.ndarray:
+    def _get_inverted_heart(dataset: Dataset, y_shift: Number) ->np.ndarray:
         """
         Get points for an inverted heart.
 
@@ -66,8 +66,10 @@ class Spade(PointCollection):
         --------
         Heart : This shape is reused to calculate the spade.
         """
-        heart_points = Heart(dataset).points
-        heart_points[:, 1] = -heart_points[:, 1] + 2 * y_shift
+        heart = Heart(dataset)
+        heart_points = heart.points
+        # Invert the heart by flipping y-coordinates and shifting
+        heart_points[:, 1] = -heart_points[:, 1] + y_shift
         return heart_points
 
     @staticmethod
