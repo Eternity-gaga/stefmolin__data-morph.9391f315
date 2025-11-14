@@ -137,7 +137,6 @@ class DataLoader:
         """
         num_plots = len(cls.AVAILABLE_DATASETS)
         num_cols = 3
-        num_rows = int(np.ceil(num_plots / num_cols))
 
         fig, axs = plt.subplots(
             num_rows,
@@ -159,7 +158,6 @@ class DataLoader:
                     labelbottom=False,
                     labelleft=False,
                 )
-                points = cls.load_dataset(dataset)
 
                 if dataset == 'Python':
                     dataset += ' logo\u2122'
