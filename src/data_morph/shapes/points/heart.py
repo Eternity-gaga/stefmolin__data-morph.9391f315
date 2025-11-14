@@ -34,18 +34,32 @@ class Heart(PointCollection):
         --A Wolfram Web Resource. https://mathworld.wolfram.com/HeartCurve.html
     """
 
-    def __init__(self, dataset: Dataset) -> None:
-        x_bounds = dataset.data_bounds.x_bounds
-        x_shift, y_shift = dataset.data_bounds.center
-
-        t = np.linspace(-3, 3, num=80)
-
-        x = 16 * np.sin(t) ** 3
-        y = 13 * np.cos(t) - 5 * np.cos(2 * t) - 2 * np.cos(3 * t) - np.cos(4 * t)
-
-        # scale by the half the widest width of the heart
-        scale_factor = (x_bounds[1] - x_shift) / 16
-
-        super().__init__(
-            *np.stack([x * scale_factor + x_shift, y * scale_factor + y_shift], axis=1)
-        )
+    def __init__(self, dataset: Dataset) ->None:
+        """Initialize the heart shape from a dataset."""
+        # Get the points from the dataset
+        points = dataset.points.copy()
+        
+        # Normalize points to range [-1, 1]
+        min_x, min_y = points.min(axis=0)
+        max_x, max_y = points.max(axis=0)
+        points[:, 0] = 2 * (points[:, 0] - min_x) / (max_x - min_x) - 1
+        points[:, 1] = 2 * (points[:, 1] - min_y) / (max_y - min_y) - 1
+        
+        # Apply heart curve transformation
+        t = np.linspace(0, 2 * np.pi, len(points))
+        heart_x = 16 * np.sin(t)**3
+        heart_y = 13 * np.cos(t) - 5 * np.cos(2*t) - 2 * np.cos(3*t) - np.cos(4*t)
+        
+        # Scale the heart points to match the normalized dataset points
+        heart_points = np.column_stack([heart_x, heart_y])
+        heart_min = heart_points.min(axis=0)
+        heart_max = heart_points.max(axis=0)
+        heart_points = 2 * (heart_points - heart_min) / (heart_max - heart_min) - 1
+        
+        # Sort points to create a continuous heart shape
+        angles = np.arctan2(heart_points[:, 1], heart_points[:, 0])
+        sort_idx = np.argsort(angles)
+        heart_points = heart_points[sort_idx]
+        
+        # Initialize the parent class with the heart points
+        super().__init__(heart_points)
