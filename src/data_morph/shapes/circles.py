@@ -138,7 +138,7 @@ class Rings(Shape):
     def __repr__(self) -> str:
         return self._recursive_repr('circles')
 
-    def distance(self, x: Number, y: Number) -> float:
+    def distance(self, x: Number, y: Number) ->float:
         """
         Calculate the minimum absolute distance between any of this shape's
         circles' edges and a point (x, y).
@@ -160,10 +160,7 @@ class Rings(Shape):
             Rings consists of multiple circles, so we use the minimum
             distance to one of the circles.
         """
-        point = np.array([x, y])
-        return np.min(
-            np.abs(np.linalg.norm(self._centers - point, axis=1) - self._radii)
-        )
+        return min(circle.distance(x, y) for circle in self.circles)
 
     @plot_with_custom_style
     def plot(self, ax: Axes | None = None) -> Axes:
