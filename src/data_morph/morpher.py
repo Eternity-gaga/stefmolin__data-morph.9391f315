@@ -196,27 +196,6 @@ class DataMorpher:
         count: int,
         frame_number: int,
     ) -> int:
-        """
-        Record frame data as a plot and, when :attr:`write_data` is ``True``, as a CSV file.
-
-        Parameters
-        ----------
-        data : pandas.DataFrame
-            The DataFrame of the data for morphing.
-        bounds : BoundingBox
-            The plotting limits.
-        base_file_name : str
-            The prefix to the file names for both the PNG and GIF files.
-        count : int
-            The number of frames to record with the data.
-        frame_number : int
-            The starting frame number.
-
-        Returns
-        -------
-        int
-            The next frame number available for recording.
-        """
         if self.write_images or self.write_data:
             is_start = frame_number == 0
             for _ in range(count):
@@ -243,6 +222,27 @@ class DataMorpher:
 
                 frame_number += 1
         return frame_number
+        """
+        Record frame data as a plot and, when :attr:`write_data` is ``True``, as a CSV file.
+
+        Parameters
+        ----------
+        data : pandas.DataFrame
+            The DataFrame of the data for morphing.
+        bounds : BoundingBox
+            The plotting limits.
+        base_file_name : str
+            The prefix to the file names for both the PNG and GIF files.
+        count : int
+            The number of frames to record with the data.
+        frame_number : int
+            The starting frame number.
+
+        Returns
+        -------
+        int
+            The next frame number available for recording.
+        """
 
     def _is_close_enough(self, df1: pd.DataFrame, df2: pd.DataFrame) -> bool:
         """
