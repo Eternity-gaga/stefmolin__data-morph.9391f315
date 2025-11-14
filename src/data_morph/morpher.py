@@ -284,6 +284,14 @@ class DataMorpher:
         temp: Number,
         bounds: BoundingBox,
     ) -> pd.DataFrame:
+
+        # this is the simulated annealing step, if "do_bad", then we are willing to
+        # accept a new state which is worse than the current one
+        do_bad = self._rng.random() < temp
+
+        done = False
+
+        return data
         """
         Perform one round of perturbation.
 
@@ -310,14 +318,7 @@ class DataMorpher:
         pandas.DataFrame
             The input dataset with one point perturbed.
         """
-        row = self._rng.integers(0, len(data))
-        initial_x, initial_y = data.to_numpy()[row]
-
-        # this is the simulated annealing step, if "do_bad", then we are willing to
-        # accept a new state which is worse than the current one
-        do_bad = self._rng.random() < temp
-
-        done = False
+        data.loc[row, 'y'] = new_y
         while not done:
             jitter_x, jitter_y = self._rng.normal(loc=0, scale=shake, size=2)
             new_x = initial_x + jitter_x
@@ -331,9 +332,8 @@ class DataMorpher:
             done = close_enough and within_bounds
 
         data.loc[row, 'x'] = new_x
-        data.loc[row, 'y'] = new_y
-
-        return data
+        initial_x, initial_y = data.to_numpy()[row]
+        row = self._rng.integers(0, len(data))
 
     def morph(
         self,
