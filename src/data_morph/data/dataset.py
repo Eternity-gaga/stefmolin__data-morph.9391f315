@@ -230,7 +230,7 @@ class Dataset:
             ax.add_patch(
                 plt.Rectangle(
                     data_rectangle,
-                    width=self.data_bounds.x_bounds.range + x_offset * 2,
+                    width=self.data_bounds.x_bounds.range + x_offset * 3,
                     height=self.data_bounds.y_bounds.range + y_offset * 2,
                     ec='blue',
                     linewidth=2,
