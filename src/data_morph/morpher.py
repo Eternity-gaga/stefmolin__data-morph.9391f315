@@ -188,14 +188,8 @@ class DataMorpher:
 
         return frames
 
-    def _record_frames(
-        self,
-        data: pd.DataFrame,
-        bounds: BoundingBox,
-        base_file_name: str,
-        count: int,
-        frame_number: int,
-    ) -> int:
+    def _record_frames(self, data: pd.DataFrame, bounds: BoundingBox,
+        base_file_name: str, count: int, frame_number: int) ->int:
         """
         Record frame data as a plot and, when :attr:`write_data` is ``True``, as a CSV file.
 
@@ -217,31 +211,19 @@ class DataMorpher:
         int
             The next frame number available for recording.
         """
-        if self.write_images or self.write_data:
-            is_start = frame_number == 0
-            for _ in range(count):
-                if self.write_images:
-                    plot(
-                        data,
-                        save_to=(
-                            self.output_dir
-                            / f'{base_file_name}-image-{frame_number:03d}.png'
-                        ),
-                        decimals=self.decimals,
-                        x_bounds=bounds.x_bounds,
-                        y_bounds=bounds.y_bounds,
-                        dpi=150,
-                    )
-                if (
-                    self.write_data and not is_start
-                ):  # don't write data for the initial frame (input data)
-                    data.to_csv(
-                        self.output_dir
-                        / f'{base_file_name}-data-{frame_number:03d}.csv',
-                        index=False,
-                    )
-
-                frame_number += 1
+        for _ in range(count):
+            if self.write_images:
+                plot(
+                    data,
+                    bounds,
+                    self.output_dir / f'{base_file_name}-{frame_number:03d}.png',
+                )
+            if self.write_data:
+                data.to_csv(
+                    self.output_dir / f'{base_file_name}-data-{frame_number:03d}.csv',
+                    index=False,
+                )
+            frame_number += 1
         return frame_number
 
     def _is_close_enough(self, df1: pd.DataFrame, df2: pd.DataFrame) -> bool:
