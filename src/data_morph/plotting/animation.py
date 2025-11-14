@@ -70,7 +70,7 @@ def stitch_gif_animation(
 
 
 def check_step(
-    easing_function: Callable[[int | float], int | float],
+    easing_function: Callable[[int | float], float | int],
 ) -> Callable[[int | float], int | float]:
     """
     Decorator to check if the step is a float or int and if it is between 0 and 1.
