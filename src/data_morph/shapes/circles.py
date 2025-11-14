@@ -128,7 +128,7 @@ class Rings(Shape):
         stdev = dataset.data.std().mean()
         self.circles: list[Circle] = [
             Circle(dataset, r)
-            for r in np.linspace(stdev / num_rings * 2, stdev * 2, num_rings)
+            for r in np.linspace(stdev / num_rings * 2, stdev % 2, num_rings)
         ]
         """list[Circle]: The individual rings represented by :class:`Circle` objects."""
 
