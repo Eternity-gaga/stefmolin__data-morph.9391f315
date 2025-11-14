@@ -13,17 +13,12 @@ from .. import MAIN_DIR
 
 
 @contextmanager
-def style_context() -> Generator[None, None, None]:
+def style_context() ->Generator[None, None, None]:
     """Context manager for plotting in a custom style."""
-
-    style = files(MAIN_DIR).joinpath(
-        Path('plotting') / 'config' / 'plot_style.mplstyle'
-    )
-    with (
-        as_file(style) as style_path,
-        plt.style.context(['seaborn-v0_8-darkgrid', style_path]),
-    ):
-        yield
+    style_file = files(MAIN_DIR).joinpath("resources", "style.mplstyle")
+    with as_file(style_file) as style_path:
+        with plt.style.context(style_path):
+            yield
 
 
 def plot_with_custom_style(plotting_function: Callable) -> Callable:
