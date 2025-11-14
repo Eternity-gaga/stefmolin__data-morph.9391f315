@@ -79,7 +79,7 @@ class BoundingBox:
         x, y = _validate_2d(value, 'input')
         return x in self.x_bounds and y in self.y_bounds
 
-    def __eq__(self, other: BoundingBox) -> bool:
+    def __eq__(self, other: BoundingBox) ->bool:
         """
         Check whether two :class:`.BoundingBox` objects are equivalent.
 
@@ -94,7 +94,7 @@ class BoundingBox:
             Whether the two :class:`.BoundingBox` objects are equivalent.
         """
         if not isinstance(other, BoundingBox):
-            raise TypeError('Equality is only defined between BoundingBox objects.')
+            return False
         return self.x_bounds == other.x_bounds and self.y_bounds == other.y_bounds
 
     def __repr__(self) -> str:
@@ -117,8 +117,6 @@ class BoundingBox:
         """
         if x:
             self.x_bounds.adjust_bounds(x)
-        if y:
-            self.y_bounds.adjust_bounds(y)
 
     def align_aspect_ratio(self) -> None:
         """Align the aspect ratio to 1:1."""
