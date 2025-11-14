@@ -46,28 +46,26 @@ class Dataset:
 
     _REQUIRED_COLUMNS = ('x', 'y')
 
-    def __init__(
-        self,
-        name: str,
-        data: pd.DataFrame,
-        scale: Number | None = None,
-    ) -> None:
-        self.data: pd.DataFrame = self._validate_data(data).pipe(
-            self._scale_data, scale
-        )
-        """pandas.DataFrame: DataFrame containing columns x and y."""
+    def __init__(self, name: str, data: pd.DataFrame, scale: (Number | None)=None
+        ) ->None:
+        """Initialize the Dataset with name, data, and optional scaling.
 
-        self.name: str = name
-        """str: The name to use for the dataset."""
-
-        self.data_bounds: BoundingBox = self._derive_data_bounds()
-        """BoundingBox: The bounds of the data."""
-
-        self.morph_bounds: BoundingBox = self._derive_morphing_bounds()
-        """BoundingBox: The limits for the morphing process."""
-
-        self.plot_bounds: BoundingBox = self._derive_plotting_bounds()
-        """BoundingBox: The bounds to use when plotting the morphed data."""
+        Parameters
+        ----------
+        name : str
+            The name to use for the dataset.
+        data : pandas.DataFrame
+            DataFrame containing columns x and y.
+        scale : numbers.Number, optional
+            The factor to scale the data by (can be used to speed up morphing).
+            Values in the data's x and y columns will be divided by this value.
+        """
+        self.name = name
+        validated_data = self._validate_data(data)
+        self.data = self._scale_data(validated_data, scale)
+        self.data_bounds = self._derive_data_bounds()
+        self.morph_bounds = self._derive_morphing_bounds()
+        self.plot_bounds = self._derive_plotting_bounds()
 
     def __repr__(self) -> str:
         return f'<{self.__class__.__name__} name={self.name} scaled={self._scaled}>'

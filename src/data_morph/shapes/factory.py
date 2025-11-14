@@ -57,110 +57,48 @@ class ShapeFactory:
     dataset : Dataset
         The starting dataset to morph into other shapes.
     """
-
-    _SHAPE_CLASSES: tuple[type[Shape]] = (
-        Bullseye,
-        Circle,
-        Club,
-        Diamond,
-        DotsGrid,
-        DownParabola,
-        Heart,
-        HighLines,
-        HorizontalLines,
-        LeftParabola,
-        Rectangle,
-        RightParabola,
-        Rings,
-        Scatter,
-        SlantDownLines,
-        SlantUpLines,
-        Spade,
-        Spiral,
-        Star,
-        UpParabola,
-        VerticalLines,
-        WideLines,
-        XLines,
-    )
+    _SHAPE_CLASSES: tuple[type[Shape]] = (Bullseye, Circle, Club, Diamond,
+        DotsGrid, DownParabola, Heart, HighLines, HorizontalLines,
+        LeftParabola, Rectangle, RightParabola, Rings, Scatter,
+        SlantDownLines, SlantUpLines, Spade, Spiral, Star, UpParabola,
+        VerticalLines, WideLines, XLines)
     """New shape classes must be registered here."""
-
-    _SHAPE_MAPPING: ClassVar[dict[str, type[Shape]]] = {
-        shape_cls.get_name(): shape_cls for shape_cls in _SHAPE_CLASSES
-    }
+    _SHAPE_MAPPING: ClassVar[dict[str, type[Shape]]] = {shape_cls.get_name(
+        ): shape_cls for shape_cls in _SHAPE_CLASSES}
     """Mapping of shape display names to classes."""
-
     AVAILABLE_SHAPES: list[str] = sorted(_SHAPE_MAPPING.keys())
     """The list of available shapes, which can be visualized with
     :meth:`.plot_available_shapes`."""
 
     def __init__(self, dataset: Dataset) -> None:
-        self._dataset: Dataset = dataset
+        self.dataset = dataset
 
     def generate_shape(self, shape: str, **kwargs: Number) -> Shape:
-        """
-        Generate the shape object based on the dataset.
-
-        Parameters
-        ----------
-        shape : str
-            The desired shape. See :attr:`.AVAILABLE_SHAPES`.
-        **kwargs
-            Additional keyword arguments to pass down when creating
-            the shape.
-
-        Returns
-        -------
-        Shape
-            An shape object of the requested type.
-        """
-        try:
-            return self._SHAPE_MAPPING[shape](self._dataset, **kwargs)
-        except KeyError as err:
-            raise ValueError(f'No such shape as {shape}.') from err
+        if shape not in self._SHAPE_MAPPING:
+            raise ValueError(f'Shape "{shape}" not found. Available shapes: {self.AVAILABLE_SHAPES}')
+        shape_cls = self._SHAPE_MAPPING[shape]
+        return shape_cls(self.dataset, **kwargs)
 
     @plot_with_custom_style
     def plot_available_shapes(self) -> Axes:
-        """
-        Plot the available target shapes.
-
-        Returns
-        -------
-        matplotlib.axes.Axes
-            The :class:`~matplotlib.axes.Axes` object containing the plot.
-
-        See Also
-        --------
-        AVAILABLE_SHAPES
-            The list of available shapes.
-        """
-        num_cols = 5
-        num_plots = len(self.AVAILABLE_SHAPES)
-        num_rows = int(np.ceil(num_plots / num_cols))
-
-        fig, axs = plt.subplots(
-            num_rows,
-            num_cols,
-            layout='constrained',
-            figsize=(10, 2 * num_rows),
-        )
-        fig.get_layout_engine().set(w_pad=0.2, h_pad=0.2)
-
-        for shape, ax in zip_longest(self.AVAILABLE_SHAPES, axs.flatten()):
-            if shape:
-                ax.tick_params(
-                    axis='both',
-                    which='both',
-                    bottom=False,
-                    left=False,
-                    right=False,
-                    labelbottom=False,
-                    labelleft=False,
-                )
-                shape_obj = self.generate_shape(shape)
-                ax = shape_obj.plot(ax=ax).set(
-                    xlabel='', ylabel='', title=str(shape_obj)
-                )
-            else:
-                ax.remove()
-        return axs
+        n_shapes = len(self.AVAILABLE_SHAPES)
+        n_cols = min(4, n_shapes)
+        n_rows = (n_shapes + n_cols - 1) // n_cols
+        
+        fig, axes = plt.subplots(n_rows, n_cols, figsize=(12, 3 * n_rows))
+        if n_rows == 1:
+            axes = axes.reshape(1, -1)
+        
+        for ax, shape_name in zip_longest(axes.flatten(), self.AVAILABLE_SHAPES):
+            if shape_name is None:
+                ax.axis('off')
+                continue
+            
+            shape = self.generate_shape(shape_name)
+            shape.plot(ax=ax)
+            ax.set_title(shape_name)
+            ax.set_xticks([])
+            ax.set_yticks([])
+        
+        plt.tight_layout()
+        return axes.flatten()[0] if n_shapes == 1 else axes
