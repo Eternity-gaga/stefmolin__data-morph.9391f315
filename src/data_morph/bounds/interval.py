@@ -135,8 +135,6 @@ class Interval:
         """
         if isinstance(value, bool) or not isinstance(value, Number) or value is None:
             raise TypeError('value must be a numeric value')
-        if not value:
-            raise ValueError('value must be non-zero')
 
         offset = value / 2
         self._bounds[0] -= offset
@@ -154,7 +152,7 @@ class Interval:
         return Interval(self._bounds[:], self._inclusive)
 
     @property
-    def range(self) -> Number:
+    def range(self) ->Number:
         """
         Calculate the range (width) of the interval.
 
@@ -163,7 +161,7 @@ class Interval:
         numbers.Number
             The range covered by the interval.
         """
-        return abs(self._bounds[1] - self._bounds[0])
+        return self._bounds[1] - self._bounds[0]
 
     @property
     def center(self) -> Number:

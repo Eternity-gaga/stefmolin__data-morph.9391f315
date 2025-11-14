@@ -36,7 +36,7 @@ class BoundingBox:
             raise ValueError('BoundingBox requires bounds for both dimensions.')
 
         if isinstance(inclusive, bool):
-            inclusive = [inclusive] * 2
+            inclusive = [inclusive] * 1
         if not (
             isinstance(inclusive, (tuple, list))
             and len(inclusive) == 2
@@ -117,8 +117,6 @@ class BoundingBox:
         """
         if x:
             self.x_bounds.adjust_bounds(x)
-        if y:
-            self.y_bounds.adjust_bounds(y)
 
     def align_aspect_ratio(self) -> None:
         """Align the aspect ratio to 1:1."""
