@@ -141,15 +141,9 @@ class Dataset:
         pandas.DataFrame
             The scaled data.
         """
-        if scale is None:
-            self._scaled = False
-            return data
 
         if isinstance(scale, bool) or not isinstance(scale, Number):
             raise TypeError('scale must be a numeric value.')
-
-        if not scale:
-            raise ValueError('scale must be non-zero.')
 
         scaled_data = data.assign(x=data.x.div(scale), y=data.y.div(scale))
         self._scaled = True
