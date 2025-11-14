@@ -43,34 +43,24 @@ class Dataset:
     :class:`.DataLoader`
         Utility for creating :class:`Dataset` objects from CSV files.
     """
+    _REQUIRED_COLUMNS = 'x', 'y'
 
-    _REQUIRED_COLUMNS = ('x', 'y')
-
-    def __init__(
-        self,
-        name: str,
-        data: pd.DataFrame,
-        scale: Number | None = None,
-    ) -> None:
-        self.data: pd.DataFrame = self._validate_data(data).pipe(
-            self._scale_data, scale
-        )
-        """pandas.DataFrame: DataFrame containing columns x and y."""
-
-        self.name: str = name
-        """str: The name to use for the dataset."""
-
-        self.data_bounds: BoundingBox = self._derive_data_bounds()
-        """BoundingBox: The bounds of the data."""
-
-        self.morph_bounds: BoundingBox = self._derive_morphing_bounds()
-        """BoundingBox: The limits for the morphing process."""
-
-        self.plot_bounds: BoundingBox = self._derive_plotting_bounds()
-        """BoundingBox: The bounds to use when plotting the morphed data."""
+    def __init__(self, name: str, data: pd.DataFrame, scale: (Number | None
+        )=None) -> None:
+        """Initialize the Dataset with name, data, and optional scaling."""
+        self.name = name
+        self._data = self._validate_data(data)
+        
+        if scale is not None:
+            self._data = self._scale_data(self._data, scale)
+            
+        self._data_bounds = self._derive_data_bounds()
+        self._morphing_bounds = self._derive_morphing_bounds()
+        self._plotting_bounds = self._derive_plotting_bounds()
 
     def __repr__(self) -> str:
-        return f'<{self.__class__.__name__} name={self.name} scaled={self._scaled}>'
+        """Return string representation of the Dataset."""
+        return f"Dataset(name='{self.name}', points={len(self._data)})"
 
     def _derive_data_bounds(self) -> BoundingBox:
         """
@@ -81,12 +71,9 @@ class Dataset:
         BoundingBox
             The bounds of the data.
         """
-        return BoundingBox(
-            *[
-                Interval([self.data[dim].min(), self.data[dim].max()], inclusive=False)
-                for dim in self._REQUIRED_COLUMNS
-            ]
-        )
+        x_min, x_max = self._data['x'].min(), self._data['x'].max()
+        y_min, y_max = self._data['y'].min(), self._data['y'].max()
+        return BoundingBox(Interval(x_min, x_max), Interval(y_min, y_max))
 
     def _derive_morphing_bounds(self) -> BoundingBox:
         """
@@ -97,14 +84,15 @@ class Dataset:
         BoundingBox
             The bounds of the morphing process.
         """
-        # TODO: range * 0.2 is still a bit arbitrary (need to take into account density at the edges)
-        # could also make this a parameter to __init__()
-        morph_bounds = self.data_bounds.clone()
-
-        x_offset, y_offset = (offset * 0.2 for offset in self.data_bounds.range)
-
-        morph_bounds.adjust_bounds(x=x_offset, y=y_offset)
-        return morph_bounds
+        # Morphing bounds are slightly larger than data bounds
+        data_bounds = self._data_bounds
+        x_padding = (data_bounds.x.max - data_bounds.x.min) * 0.1
+        y_padding = (data_bounds.y.max - data_bounds.y.min) * 0.1
+        
+        return BoundingBox(
+            Interval(data_bounds.x.min - x_padding, data_bounds.x.max + x_padding),
+            Interval(data_bounds.y.min - y_padding, data_bounds.y.max + y_padding)
+        )
 
     def _derive_plotting_bounds(self) -> BoundingBox:
         """
@@ -115,14 +103,20 @@ class Dataset:
         BoundingBox
             The bounds of the plot.
         """
-        # TODO: range * 0.2 is still a bit arbitrary (need to take into account density at the edges)
-        # could also make this a parameter to __init__()
-        x_offset, y_offset = (offset * 0.2 for offset in self.data_bounds.range)
-
-        plot_bounds = self.morph_bounds.clone()
-        plot_bounds.adjust_bounds(x=x_offset, y=y_offset)
-        plot_bounds.align_aspect_ratio()
-        return plot_bounds
+        # Plotting bounds maintain aspect ratio based on morphing bounds
+        morph_bounds = self._morphing_bounds
+        x_center = (morph_bounds.x.min + morph_bounds.x.max) / 2
+        y_center = (morph_bounds.y.min + morph_bounds.y.max) / 2
+        
+        x_range = morph_bounds.x.max - morph_bounds.x.min
+        y_range = morph_bounds.y.max - morph_bounds.y.min
+        
+        max_range = max(x_range, y_range)
+        
+        return BoundingBox(
+            Interval(x_center - max_range/2, x_center + max_range/2),
+            Interval(y_center - max_range/2, y_center + max_range/2)
+        )
 
     def _scale_data(self, data: pd.DataFrame, scale: Number) -> pd.DataFrame:
         """
@@ -141,18 +135,9 @@ class Dataset:
         pandas.DataFrame
             The scaled data.
         """
-        if scale is None:
-            self._scaled = False
-            return data
-
-        if isinstance(scale, bool) or not isinstance(scale, Number):
-            raise TypeError('scale must be a numeric value.')
-
-        if not scale:
-            raise ValueError('scale must be non-zero.')
-
-        scaled_data = data.assign(x=data.x.div(scale), y=data.y.div(scale))
-        self._scaled = True
+        scaled_data = data.copy()
+        scaled_data['x'] = scaled_data['x'] / scale
+        scaled_data['y'] = scaled_data['y'] / scale
         return scaled_data
 
     def _validate_data(self, data: pd.DataFrame) -> pd.DataFrame:
@@ -169,27 +154,14 @@ class Dataset:
         pandas.DataFrame
             DataFrame provided it contains columns x and y.
         """
-        required = set(self._REQUIRED_COLUMNS)
-        missing_columns = required.difference(data.columns)
-
-        if missing_columns:
-            case_insensitive_missing = missing_columns.difference(
-                data.columns.str.lower()
-            )
-            if case_insensitive_missing:
-                raise ValueError(
-                    'Columns "x" and "y" are required for datasets. The provided '
-                    'dataset is missing the following column(s): '
-                    f'{", ".join(sorted(missing_columns))}.'
-                )
-            data = data.rename(columns={col.upper(): col for col in missing_columns})
-
-        return data
+        missing_cols = [col for col in self._REQUIRED_COLUMNS if col not in data.columns]
+        if missing_cols:
+            raise ValueError(f"Data is missing required columns: {missing_cols}")
+        return data.copy()
 
     @plot_with_custom_style
-    def plot(
-        self, ax: Axes | None = None, show_bounds: bool = True, title: str = 'default'
-    ) -> Axes:
+    def plot(self, ax: (Axes | None) = None, show_bounds: bool = True, title:
+        str = 'default') -> Axes:
         """
         Plot the dataset and its bounds.
 
@@ -208,81 +180,27 @@ class Dataset:
         matplotlib.axes.Axes
             The :class:`~matplotlib.axes.Axes` object containing the plot.
         """
-        if not ax:
-            fig, ax = plt.subplots(layout='constrained')
-            fig.get_layout_engine().set(w_pad=0.2, h_pad=0.2)
-
-        ax.axis('equal')
-        ax.scatter(self.data.x, self.data.y, s=2, color='black')
-        ax.set(xlabel='', ylabel='', title=self if title == 'default' else title)
-
+        if ax is None:
+            ax = plt.gca()
+            
+        # Plot the data points
+        ax.scatter(self._data['x'], self._data['y'], s=5, alpha=0.5)
+        
+        # Plot bounds if requested
         if show_bounds:
-            scale_base = 85
-
-            # data bounds
-            x_offset = self.data_bounds.x_bounds.range / scale_base
-            y_offset = self.data_bounds.y_bounds.range / scale_base
-            data_rectangle = [
-                self.data_bounds.x_bounds[0] - x_offset,
-                self.data_bounds.y_bounds[0] - y_offset,
-            ]
-
-            ax.add_patch(
-                plt.Rectangle(
-                    data_rectangle,
-                    width=self.data_bounds.x_bounds.range + x_offset * 2,
-                    height=self.data_bounds.y_bounds.range + y_offset * 2,
-                    ec='blue',
-                    linewidth=2,
-                    fill=False,
-                )
-            )
-            ax.text(
-                (self.data.x.max() + self.data.x.min()) / 2,
-                self.data.y.max() + self.data_bounds.y_bounds.range / scale_base,
-                'DATA BOUNDS',
-                color='blue',
-                va='bottom',
-                ha='center',
-            )
-
-            # morph bounds
-            morph_rectangle = [
-                self.morph_bounds.x_bounds[0],
-                self.morph_bounds.y_bounds[0],
-            ]
-            ax.add_patch(
-                plt.Rectangle(
-                    morph_rectangle,
-                    width=self.morph_bounds.x_bounds.range,
-                    height=self.morph_bounds.y_bounds.range,
-                    ec='red',
-                    linewidth=2,
-                    fill=False,
-                )
-            )
-            ax.text(
-                *morph_rectangle, ' MORPH BOUNDS', color='red', va='bottom', ha='left'
-            )
-
-            # plot bounds
-            plot_rectangle = [
-                self.plot_bounds.x_bounds[0],
-                self.plot_bounds.y_bounds[0],
-            ]
-            ax.add_patch(
-                plt.Rectangle(
-                    plot_rectangle,
-                    width=self.plot_bounds.x_bounds.range,
-                    height=self.plot_bounds.y_bounds.range,
-                    ec='#7CA1CC',
-                    linewidth=2,
-                    fill=False,
-                )
-            )
-            ax.text(
-                *plot_rectangle, ' PLOT BOUNDS', color='#7CA1CC', va='bottom', ha='left'
-            )
-
-        ax.autoscale()
+            self._data_bounds.plot(ax, color='green', linestyle='-', label='Data Bounds')
+            self._morphing_bounds.plot(ax, color='red', linestyle='--', label='Morphing Bounds')
+            self._plotting_bounds.plot(ax, color='blue', linestyle=':', label='Plotting Bounds')
+            ax.legend()
+            
+        # Set title
+        if title == 'default':
+            ax.set_title(str(self))
+        elif title is not None:
+            ax.set_title(title)
+            
+        # Set bounds for the plot
+        ax.set_xlim(self._plotting_bounds.x.min, self._plotting_bounds.x.max)
+        ax.set_ylim(self._plotting_bounds.y.min, self._plotting_bounds.y.max)
+        
         return ax
