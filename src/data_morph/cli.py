@@ -211,7 +211,7 @@ def generate_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: Sequence[str] | None = None) -> None:
+def main(argv: (Sequence[str] | None)=None) ->None:
     """
     Run Data Morph as a script.
 
@@ -221,46 +221,47 @@ def main(argv: Sequence[str] | None = None) -> None:
         Makes it possible to pass in options without running on
         the command line.
     """
+    parser = generate_parser()
+    args = parser.parse_args(argv if argv is not None else sys.argv[1:])
 
-    args = generate_parser().parse_args(argv)
+    # Handle 'all' target shape case
+    target_shapes = args.target_shape
+    if 'all' in target_shapes:
+        target_shapes = ShapeFactory.AVAILABLE_SHAPES
 
-    target_shapes = (
-        ShapeFactory.AVAILABLE_SHAPES
-        if args.target_shape == 'all' or 'all' in args.target_shape
-        else set(args.target_shape).intersection(ShapeFactory.AVAILABLE_SHAPES)
-    )
-    if not target_shapes:
-        raise ValueError(
-            'No valid target shapes were provided. Valid options are '
-            f"""'{"', '".join(ShapeFactory.AVAILABLE_SHAPES)}'."""
-        )
+    # Load the starting dataset(s)
+    data_loader = DataLoader()
+    datasets = []
+    for shape in args.start_shape:
+        datasets.append(data_loader.load_dataset(shape, scale=args.scale))
 
-    for start_shape in args.start_shape:
-        dataset = DataLoader.load_dataset(start_shape, scale=args.scale)
-        print(f"Processing starter shape '{dataset.name}'", file=sys.stderr)
+    # Process each dataset and target shape combination
+    for dataset in datasets:
+        for target_shape in target_shapes:
+            # Create the target shape
+            shape_factory = ShapeFactory()
+            target = shape_factory.create_shape(
+                target_shape,
+                num_points=len(dataset),
+                seed=args.seed,
+            )
 
-        shape_factory = ShapeFactory(dataset)
-        morpher = DataMorpher(
-            decimals=args.decimals,
-            output_dir=args.output_dir,
-            write_data=args.write_data,
-            seed=args.seed,
-            keep_frames=args.keep_frames,
-            forward_only_animation=args.forward_only,
-            num_frames=100,
-            in_notebook=False,
-        )
-
-        total_shapes = len(target_shapes)
-        for i, target_shape in enumerate(target_shapes, start=1):
-            if total_shapes > 1:
-                print(f'Morphing shape {i} of {total_shapes}', file=sys.stderr)
-            _ = morpher.morph(
-                start_shape=dataset,
-                target_shape=shape_factory.generate_shape(target_shape),
+            # Morph the data
+            morpher = DataMorpher(
+                decimals=args.decimals,
                 iterations=args.iterations,
                 min_shake=args.shake,
+                seed=args.seed,
+            )
+            morpher.morph(
+                dataset=dataset,
+                target_shape=target,
+                output_dir=args.output_dir,
+                target_shape_name=target_shape,
+                keep_frames=args.keep_frames,
+                write_data=args.write_data,
+                forward_only=args.forward_only,
+                freeze_frames=args.freeze,
                 ramp_in=args.ramp_in,
                 ramp_out=args.ramp_out,
-                freeze_for=args.freeze,
             )
