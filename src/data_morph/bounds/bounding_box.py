@@ -26,6 +26,51 @@ class BoundingBox:
         their settings are used.
     """
 
+    @property
+    def center(self) -> Iterable[Number]:
+        """
+        Calculate the center of the bounding box.
+
+        Returns
+        -------
+        Iterable[numbers.Number]
+            The center of the x and y bounds, respectively.
+        """
+        return self.x_bounds.center, self.y_bounds.center
+
+    def adjust_bounds(self, x: Number | None = None, y: Number | None = None) -> None:
+        """
+        Adjust bounding box range.
+
+        Parameters
+        ----------
+        x : numbers.Number, optional
+            The amount to change the x bound range by (half will be applied to each end).
+        y : numbers.Number, optional
+            The amount to change the y bound range by (half will be applied to each end).
+
+        See Also
+        --------
+        :meth:`.Interval.adjust_bounds` : Method that performs the adjustment.
+        """
+        if x:
+            self.x_bounds.adjust_bounds(x)
+        if y:
+            self.y_bounds.adjust_bounds(y)
+
+    @property
+    def aspect_ratio(self) -> Number:
+        """
+        Calculate the aspect ratio of the bounding box.
+
+        Returns
+        -------
+        numbers.Number
+            The range in the x direction divided by the range in the y direction.
+        """
+        x_range, y_range = self.range
+        return x_range / y_range
+
     def __init__(
         self,
         x_bounds: Interval | Iterable[Number],
@@ -60,6 +105,41 @@ class BoundingBox:
             else Interval(y_bounds, inclusive[1])
         )
         """Interval: The bounds for the y direction."""
+
+    @property
+    def range(self) -> Iterable[Number]:
+        """
+        Calculate the range (width) of the bounding box in each direction.
+
+        Returns
+        -------
+        Iterable[numbers.Number]
+            The range covered by the x and y bounds, respectively.
+        """
+        return self.x_bounds.range, self.y_bounds.range
+
+    def clone(self) -> BoundingBox:
+        """
+        Clone this instance.
+
+        Returns
+        -------
+        BoundingBox
+            A new :class:`.BoundingBox` instance with the same bounds.
+        """
+        return BoundingBox(
+            self.x_bounds.clone(),
+            self.y_bounds.clone(),
+        )
+
+    def align_aspect_ratio(self) -> None:
+        """Align the aspect ratio to 1:1."""
+        x_range, y_range = self.range
+        diff = x_range - y_range
+        if diff < 0:
+            self.adjust_bounds(x=-diff)
+        elif diff > 0:
+            self.adjust_bounds(y=diff)
 
     def __contains__(self, value: Iterable[Number]) -> bool:
         """
@@ -99,83 +179,3 @@ class BoundingBox:
 
     def __repr__(self) -> str:
         return f'<BoundingBox>\n  x={self.x_bounds}\n  y={self.y_bounds}'
-
-    def adjust_bounds(self, x: Number | None = None, y: Number | None = None) -> None:
-        """
-        Adjust bounding box range.
-
-        Parameters
-        ----------
-        x : numbers.Number, optional
-            The amount to change the x bound range by (half will be applied to each end).
-        y : numbers.Number, optional
-            The amount to change the y bound range by (half will be applied to each end).
-
-        See Also
-        --------
-        :meth:`.Interval.adjust_bounds` : Method that performs the adjustment.
-        """
-        if x:
-            self.x_bounds.adjust_bounds(x)
-        if y:
-            self.y_bounds.adjust_bounds(y)
-
-    def align_aspect_ratio(self) -> None:
-        """Align the aspect ratio to 1:1."""
-        x_range, y_range = self.range
-        diff = x_range - y_range
-        if diff < 0:
-            self.adjust_bounds(x=-diff)
-        elif diff > 0:
-            self.adjust_bounds(y=diff)
-
-    @property
-    def aspect_ratio(self) -> Number:
-        """
-        Calculate the aspect ratio of the bounding box.
-
-        Returns
-        -------
-        numbers.Number
-            The range in the x direction divided by the range in the y direction.
-        """
-        x_range, y_range = self.range
-        return x_range / y_range
-
-    def clone(self) -> BoundingBox:
-        """
-        Clone this instance.
-
-        Returns
-        -------
-        BoundingBox
-            A new :class:`.BoundingBox` instance with the same bounds.
-        """
-        return BoundingBox(
-            self.x_bounds.clone(),
-            self.y_bounds.clone(),
-        )
-
-    @property
-    def range(self) -> Iterable[Number]:
-        """
-        Calculate the range (width) of the bounding box in each direction.
-
-        Returns
-        -------
-        Iterable[numbers.Number]
-            The range covered by the x and y bounds, respectively.
-        """
-        return self.x_bounds.range, self.y_bounds.range
-
-    @property
-    def center(self) -> Iterable[Number]:
-        """
-        Calculate the center of the bounding box.
-
-        Returns
-        -------
-        Iterable[numbers.Number]
-            The center of the x and y bounds, respectively.
-        """
-        return self.x_bounds.center, self.y_bounds.center
