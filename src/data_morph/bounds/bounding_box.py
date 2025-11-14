@@ -37,15 +37,6 @@ class BoundingBox:
 
         if isinstance(inclusive, bool):
             inclusive = [inclusive] * 2
-        if not (
-            isinstance(inclusive, (tuple, list))
-            and len(inclusive) == 2
-            and all(isinstance(x, bool) for x in inclusive)
-        ):
-            raise ValueError(
-                'inclusive must be an iterable of 2 Boolean values'
-                ' or a single Boolean value'
-            )
 
         self.x_bounds = (
             x_bounds.clone()
