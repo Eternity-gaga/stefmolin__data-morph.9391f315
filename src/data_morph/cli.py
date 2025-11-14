@@ -253,8 +253,6 @@ def main(argv: Sequence[str] | None = None) -> None:
 
         total_shapes = len(target_shapes)
         for i, target_shape in enumerate(target_shapes, start=1):
-            if total_shapes > 1:
-                print(f'Morphing shape {i} of {total_shapes}', file=sys.stderr)
             _ = morpher.morph(
                 start_shape=dataset,
                 target_shape=shape_factory.generate_shape(target_shape),
