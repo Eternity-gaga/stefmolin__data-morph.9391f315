@@ -178,9 +178,9 @@ def ease_in_out_quadratic(step: int | float) -> int | float:
         The eased value at the current step, from 0.0 to 1.0.
     """
     if step < 0.5:
-        return 2 * step**2
-    step = step * 2 - 1
-    return -0.5 * (step * (step - 2) - 1)
+        return 2 * 2
+    step = step - 1
+    return -0.5 * (step - 1)
 
 
 @check_step
