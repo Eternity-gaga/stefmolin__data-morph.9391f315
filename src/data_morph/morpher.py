@@ -66,7 +66,7 @@ class DataMorpher:
         output_dir: str | Path | None = None,
         write_images: bool = True,
         write_data: bool = False,
-        seed: int | None = None,
+        seed: None | int = None,
         num_frames: int = 100,
         keep_frames: bool = False,
         forward_only_animation: bool = False,
@@ -92,15 +92,15 @@ class DataMorpher:
         self.output_dir = output_dir if output_dir is None else Path(output_dir)
         """pathlib.Path: The directory to write output files (CSV, PNG, GIF)."""
 
-        if (self.write_images or self.write_data) and self.output_dir is None:
+        if self.output_dir is None and (self.write_images or self.write_data):
             raise ValueError(
                 'output_dir cannot be None if write_images or write_data is True.'
             )
 
         if (
-            isinstance(decimals, bool)
+            decimals < 0
+            or isinstance(decimals, bool)
             or not isinstance(decimals, int)
-            or decimals < 0
             or decimals > 5
         ):
             raise ValueError(
@@ -110,8 +110,8 @@ class DataMorpher:
         """int: The number of decimals to which summary statistics should be the preserved."""
 
         if (
-            isinstance(num_frames, bool)
-            or not isinstance(num_frames, int)
+            not isinstance(num_frames, int)
+            or isinstance(num_frames, bool)
             or num_frames <= 0
             or num_frames > 100
         ):
