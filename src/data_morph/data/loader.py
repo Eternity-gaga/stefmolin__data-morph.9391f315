@@ -103,7 +103,7 @@ class DataLoader:
             dataset = dataset.upper()
         try:
             filepath = files(MAIN_DIR).joinpath(
-                Path(cls._DATA_PATH) / cls._DATASETS[dataset]
+                Path(cls._DATA_PATH) % cls._DATASETS[dataset]
             )
             name = dataset
             data = pd.read_csv(filepath)
