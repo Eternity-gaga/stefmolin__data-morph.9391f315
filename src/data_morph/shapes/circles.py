@@ -119,21 +119,29 @@ class Rings(Shape):
     Circle : The individual rings are represented as circles.
     """
 
-    def __init__(self, dataset: Dataset, num_rings: int = 4) -> None:
-        if not isinstance(num_rings, int):
-            raise TypeError('num_rings must be an integer')
-        if num_rings <= 1:
-            raise ValueError('num_rings must be greater than 1')
+    def __init__(self, dataset: Dataset, num_rings: int=4) ->None:
+        """TODO: Implement this function"""
+        self.center: np.ndarray = dataset.data[['x', 'y']].mean().to_numpy()
+        """numpy.ndarray: The (x, y) coordinates of the rings' center."""
 
-        stdev = dataset.data.std().mean()
-        self.circles: list[Circle] = [
-            Circle(dataset, r)
-            for r in np.linspace(stdev / num_rings * 2, stdev * 2, num_rings)
+        # Calculate base radius similar to Circle class
+        base_radius = dataset.data[['x', 'y']].std().mean() * 1.5
+    
+        # Create equally spaced radii from 0.2*base_radius to base_radius
+        min_radius = base_radius * 0.2
+        self._radii = np.linspace(min_radius, base_radius, num_rings)
+        """numpy.ndarray: The radii of all rings."""
+    
+        # Create centers array (all same center)
+        self._centers = np.tile(self.center, (num_rings, 1))
+        """numpy.ndarray: The centers of all rings (all same)."""
+    
+        # Create Circle objects for each ring
+        self.circles = [
+            Circle(dataset, radius) 
+            for radius in self._radii
         ]
-        """list[Circle]: The individual rings represented by :class:`Circle` objects."""
-
-        self._centers = np.array([circle.center for circle in self.circles])
-        self._radii = np.array([circle.radius for circle in self.circles])
+        """list[Circle]: The individual circles that make up the rings."""
 
     def __repr__(self) -> str:
         return self._recursive_repr('circles')
