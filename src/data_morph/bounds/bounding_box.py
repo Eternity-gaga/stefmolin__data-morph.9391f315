@@ -61,7 +61,7 @@ class BoundingBox:
         )
         """Interval: The bounds for the y direction."""
 
-    def __contains__(self, value: Iterable[Number]) -> bool:
+    def __contains__(self, value: Iterable[Number]) ->bool:
         """
         Add support for using the ``in`` operator to check whether
         a two-dimensional point is in the bounding box.
@@ -76,7 +76,9 @@ class BoundingBox:
         bool
             Whether ``value`` is contained in the bounding box.
         """
-        x, y = _validate_2d(value, 'input')
+        """TODO: Implement this function"""
+        _validate_2d(value)
+        x, y = value
         return x in self.x_bounds and y in self.y_bounds
 
     def __eq__(self, other: BoundingBox) -> bool:
