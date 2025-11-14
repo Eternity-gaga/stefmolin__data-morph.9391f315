@@ -12,7 +12,7 @@ SummaryStatistics.__doc__ = (
 )
 
 
-def get_summary_statistics(data: pd.DataFrame) -> SummaryStatistics:
+def get_summary_statistics(data: pd.DataFrame) ->SummaryStatistics:
     """
     Calculate the summary statistics for the given set of points.
 
@@ -27,10 +27,10 @@ def get_summary_statistics(data: pd.DataFrame) -> SummaryStatistics:
         Named tuple consisting of mean and standard deviations of x and y,
         along with the Pearson correlation coefficient between the two.
     """
-    return SummaryStatistics(
-        data.x.mean(),
-        data.y.mean(),
-        data.x.std(),
-        data.y.std(),
-        data.corr().x.y,
-    )
+    x_mean = data['x'].mean()
+    y_mean = data['y'].mean()
+    x_stdev = data['x'].std()
+    y_stdev = data['y'].std()
+    correlation = data['x'].corr(data['y'])
+    
+    return SummaryStatistics(x_mean, y_mean, x_stdev, y_stdev, correlation)
