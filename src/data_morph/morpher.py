@@ -335,21 +335,10 @@ class DataMorpher:
 
         return data
 
-    def morph(
-        self,
-        start_shape: Dataset,
-        target_shape: Shape,
-        *,
-        iterations: int = 100_000,
-        max_temp: Number = 0.4,
-        min_temp: Number = 0,
-        min_shake: Number = 0.3,
-        max_shake: Number = 1,
-        allowed_dist: Number = 2,
-        ramp_in: bool = False,
-        ramp_out: bool = False,
-        freeze_for: int = 0,
-    ) -> pd.DataFrame:
+    def morph(self, start_shape: Dataset, target_shape: Shape, *, iterations:
+        int=100000, max_temp: Number=0.4, min_temp: Number=0, min_shake: Number
+        =0.3, max_shake: Number=1, allowed_dist: Number=2, ramp_in: bool=False,
+        ramp_out: bool=False, freeze_for: int=0) ->pd.DataFrame:
         """
         Morph a dataset into a target shape by perturbing it
         with simulated annealing.
@@ -408,108 +397,64 @@ class DataMorpher:
         and :attr:`keep_frames`) and, depending on :attr:`write_data`,
         CSV files for each frame.
         """
-        for name, value in [
-            ('max_temp', max_temp),
-            ('min_temp', min_temp),
-            ('min_shake', min_shake),
-            ('max_shake', max_shake),
-        ]:
-            if (
-                isinstance(value, bool)
-                or not isinstance(value, Number)
-                or not 0 <= value <= 1
-            ):
-                raise ValueError(f'{name} must be a number >= 0 and <= 1.')
-
-        for name, min_value, max_value in [
-            ('temp', min_temp, max_temp),
-            ('shake', min_shake, max_shake),
-        ]:
-            if min_value >= max_value:
-                raise ValueError(f'max_{name} must be greater than min_{name}.')
-
-        if (
-            isinstance(allowed_dist, bool)
-            or not isinstance(allowed_dist, Number)
-            or allowed_dist < 0
-        ):
-            raise ValueError('allowed_dist must be a non-negative numeric value.')
-
-        morphed_data = start_shape.data.copy()
-
-        # iteration numbers that we will end up writing to file as frames
-        frame_numbers = self._select_frames(
-            iterations=iterations,
-            ramp_in=ramp_in,
-            ramp_out=ramp_out,
-            freeze_for=freeze_for,
-        )
-
-        base_file_name = f'{start_shape.name}-to-{target_shape}'
-        record_frames = partial(
-            self._record_frames,
-            base_file_name=base_file_name,
-            bounds=start_shape.plot_bounds,
-        )
-        frame_number = record_frames(
-            data=morphed_data,
-            count=max(freeze_for, 1),
-            frame_number=0,
-        )
-
-        def _tweening(
-            frame: int, *, min_value: Number, max_value: Number
-        ) -> Number:  # numpydoc ignore=PR01,RT01
-            """Determine the next value with tweening."""
-            return (max_value - min_value) * ease_in_out_quadratic(
-                (iterations - frame) / iterations
-            ) + min_value
-
-        get_current_temp = partial(
-            _tweening,
-            min_value=min_temp,
-            max_value=max_temp,
-        )
-        get_current_shake = partial(
-            _tweening,
-            min_value=min_shake,
-            max_value=max_shake,
-        )
-
-        for i in self._looper(
-            iterations, leave=True, ascii=True, desc=f'{target_shape} pattern'
-        ):
-            perturbed_data = self._perturb(
-                morphed_data.copy(),
-                target_shape=target_shape,
-                shake=get_current_shake(i),
+        # Get the initial data and bounds
+        data = start_shape.data.copy()
+        bounds = start_shape.bounds
+    
+        # Get the frames we need to record
+        frames_to_record = self._select_frames(iterations, ramp_in, ramp_out, freeze_for)
+        frame_number = 0
+    
+        # Record initial frame
+        if frames_to_record:
+            count = frames_to_record.count(0)
+            frame_number = self._record_frames(
+                data, bounds, start_shape.name, count, frame_number
+            )
+    
+        # Initialize progress bar
+        progress = self._looper(iterations, desc='Morphing')
+    
+        # Main morphing loop
+        for i in progress:
+            # Calculate current temperature (linear cooling)
+            temp = max_temp - (max_temp - min_temp) * (i / iterations)
+        
+            # Calculate current shake amount (linear decrease)
+            shake = max_shake - (max_shake - min_shake) * (i / iterations)
+        
+            # Store current data for comparison
+            current_data = data.copy()
+        
+            # Perform perturbation
+            data = self._perturb(
+                data,
+                target_shape,
+                shake=shake,
                 allowed_dist=allowed_dist,
-                temp=get_current_temp(i),
-                bounds=start_shape.morph_bounds,
+                temp=temp,
+                bounds=bounds
             )
-
-            if self._is_close_enough(start_shape.data, perturbed_data):
-                morphed_data = perturbed_data
-
-            frame_number = record_frames(
-                data=morphed_data,
-                count=frame_numbers.count(i),
-                frame_number=frame_number,
-            )
-
-        if self.write_images:
+        
+            # Check if statistics are preserved
+            if not self._is_close_enough(current_data, data):
+                data = current_data  # Revert if stats don't match
+        
+            # Record frame if needed
+            if frames_to_record and i in frames_to_record:
+                count = frames_to_record.count(i)
+                frame_number = self._record_frames(
+                    data, bounds, start_shape.name, count, frame_number
+                )
+    
+        # Create animation if needed
+        if self.write_images and frames_to_record:
             stitch_gif_animation(
                 self.output_dir,
                 start_shape.name,
-                target_shape=target_shape,
-                keep_frames=self.keep_frames,
-                forward_only_animation=self.forward_only_animation,
+                self.num_frames,
+                self.keep_frames,
+                self.forward_only_animation
             )
-
-        if self.write_data:
-            morphed_data.to_csv(
-                self.output_dir / f'{base_file_name}-data-{frame_number:03d}.csv',
-                index=False,
-            )
-
-        return morphed_data
+    
+        return data
