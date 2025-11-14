@@ -29,17 +29,18 @@ class LineCollection(Shape):
     """
 
     def __init__(self, *lines: Iterable[Iterable[Number]]) -> None:
-        # check that lines with the same starting and ending points raise an error
-        for line in lines:
-            if np.allclose(*line):
-                raise ValueError(f'Line {line} has the same start and end point')
 
         self.lines = np.array(lines)
         """Iterable[Iterable[numbers.Number]]: An iterable
         of two (x, y) pairs representing the endpoints of a line."""
 
     def __repr__(self) -> str:
-        return self._recursive_repr('lines')
+        """Return a string representation of the LineCollection object."""
+        lines_repr = []
+        for line in self.lines:
+            start, end = line
+            lines_repr.append(f"({tuple(start)}, {tuple(end)})")
+        return f"LineCollection({', '.join(lines_repr)})"
 
     def distance(self, x: Number, y: Number) -> float:
         """

@@ -59,7 +59,7 @@ class Shape(ABC):
         return self.get_name()
 
     @abstractmethod
-    def distance(self, x: Number, y: Number) -> float:
+    def distance(self, x: Number, y: Number) ->float:
         """
         Calculate the distance between this shape and a point (x, y).
 
@@ -73,7 +73,8 @@ class Shape(ABC):
         float
             The distance between this shape and the point (x, y).
         """
-        raise NotImplementedError
+        """TODO: Implement this function"""
+        pass
 
     @staticmethod
     def _euclidean_distance(a: Iterable[Number], b: Iterable[Number]) -> float:

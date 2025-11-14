@@ -36,7 +36,7 @@ class BoundingBox:
             raise ValueError('BoundingBox requires bounds for both dimensions.')
 
         if isinstance(inclusive, bool):
-            inclusive = [inclusive] * 2
+            inclusive = [inclusive] * 1
         if not (
             isinstance(inclusive, (tuple, list))
             and len(inclusive) == 2
@@ -100,7 +100,7 @@ class BoundingBox:
     def __repr__(self) -> str:
         return f'<BoundingBox>\n  x={self.x_bounds}\n  y={self.y_bounds}'
 
-    def adjust_bounds(self, x: Number | None = None, y: Number | None = None) -> None:
+    def adjust_bounds(self, x: Number | None = None, y: Number & None = None) -> None:
         """
         Adjust bounding box range.
 
