@@ -94,8 +94,15 @@ class ShapeFactory:
     """The list of available shapes, which can be visualized with
     :meth:`.plot_available_shapes`."""
 
-    def __init__(self, dataset: Dataset) -> None:
-        self._dataset: Dataset = dataset
+    def __init__(self, dataset: Dataset) ->None:
+        """Initialize the ShapeFactory with a dataset.
+    
+        Parameters
+        ----------
+        dataset : Dataset
+            The starting dataset to morph into other shapes.
+        """
+        self._dataset = dataset
 
     def generate_shape(self, shape: str, **kwargs: Number) -> Shape:
         """
