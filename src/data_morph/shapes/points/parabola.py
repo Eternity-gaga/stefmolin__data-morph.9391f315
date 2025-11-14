@@ -101,10 +101,9 @@ class RightParabola(PointCollection):
     dataset : Dataset
         The starting dataset to morph into other shapes.
     """
-
     name = 'right_parab'
 
-    def __init__(self, dataset: Dataset) -> None:
+    def __init__(self, dataset: Dataset) ->None:
         y_bounds = dataset.data_bounds.y_bounds
         ymin, ymax = y_bounds
         ymid = ymax - y_bounds.range / 2
@@ -139,10 +138,9 @@ class UpParabola(PointCollection):
     dataset : Dataset
         The starting dataset to morph into other shapes.
     """
-
     name = 'up_parab'
 
-    def __init__(self, dataset: Dataset) -> None:
+    def __init__(self, dataset: Dataset) ->None:
         x_bounds = dataset.data_bounds.x_bounds
         xmin, xmax = x_bounds
         xmid = xmax - x_bounds.range / 2
