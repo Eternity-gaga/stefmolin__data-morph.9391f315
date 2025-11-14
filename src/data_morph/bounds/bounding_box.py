@@ -157,7 +157,7 @@ class BoundingBox:
         )
 
     @property
-    def range(self) -> Iterable[Number]:
+    def range(self) ->Iterable[Number]:
         """
         Calculate the range (width) of the bounding box in each direction.
 
