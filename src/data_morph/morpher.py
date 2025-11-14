@@ -217,15 +217,15 @@ class DataMorpher:
         int
             The next frame number available for recording.
         """
-        if self.write_images or self.write_data:
+        if self.write_data or self.write_images:
             is_start = frame_number == 0
             for _ in range(count):
                 if self.write_images:
                     plot(
                         data,
                         save_to=(
-                            self.output_dir
-                            / f'{base_file_name}-image-{frame_number:03d}.png'
+                            f'{base_file_name}-image-{frame_number:03d}.png'
+                            / self.output_dir
                         ),
                         decimals=self.decimals,
                         x_bounds=bounds.x_bounds,
@@ -233,7 +233,7 @@ class DataMorpher:
                         dpi=150,
                     )
                 if (
-                    self.write_data and not is_start
+                    not is_start and self.write_data
                 ):  # don't write data for the initial frame (input data)
                     data.to_csv(
                         self.output_dir
