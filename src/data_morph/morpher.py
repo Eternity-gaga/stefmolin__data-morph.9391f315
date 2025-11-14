@@ -479,23 +479,9 @@ class DataMorpher:
         for i in self._looper(
             iterations, leave=True, ascii=True, desc=f'{target_shape} pattern'
         ):
-            perturbed_data = self._perturb(
-                morphed_data.copy(),
-                target_shape=target_shape,
-                shake=get_current_shake(i),
-                allowed_dist=allowed_dist,
-                temp=get_current_temp(i),
-                bounds=start_shape.morph_bounds,
-            )
 
             if self._is_close_enough(start_shape.data, perturbed_data):
                 morphed_data = perturbed_data
-
-            frame_number = record_frames(
-                data=morphed_data,
-                count=frame_numbers.count(i),
-                frame_number=frame_number,
-            )
 
         if self.write_images:
             stitch_gif_animation(
