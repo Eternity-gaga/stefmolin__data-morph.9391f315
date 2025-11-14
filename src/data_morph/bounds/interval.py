@@ -19,11 +19,8 @@ class Interval:
         is exclusive.
     """
 
-    def __init__(
-        self,
-        bounds: Iterable[Number],
-        inclusive: bool = False,
-    ) -> None:
+    def __init__(self, bounds: Iterable[Number], inclusive: bool=False) ->None:
+        """TODO: Implement this function"""
         self._bounds = self._validate_bounds(bounds)
         self._inclusive = inclusive
 
