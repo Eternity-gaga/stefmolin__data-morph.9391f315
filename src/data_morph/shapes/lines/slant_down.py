@@ -26,22 +26,24 @@ class SlantDownLines(LineCollection):
 
     name = 'slant_down'
 
-    def __init__(self, dataset: Dataset) -> None:
-        x_bounds = dataset.morph_bounds.x_bounds
-        y_bounds = dataset.morph_bounds.y_bounds
-
-        xmin, xmax = x_bounds
-        xmid = xmin + x_bounds.range / 2
-        x_offset = (xmid - xmin) / 2
-
-        ymin, ymax = y_bounds
-        ymid = ymin + y_bounds.range / 2
-        y_offset = (ymid - ymin) / 2
-
-        super().__init__(
-            [[xmin, ymid], [xmid, ymin]],
-            [[xmin, ymid + y_offset], [xmid + x_offset, ymin]],
-            [[xmin, ymax], [xmax, ymin]],
-            [[xmin + x_offset, ymax], [xmax, ymin + y_offset]],
-            [[xmid, ymax], [xmax, ymid]],
-        )
+    def __init__(self, dataset: Dataset) ->None:
+        """TODO: Implement this function"""
+        bounds = dataset.bounds
+        x_min, x_max = bounds.x_range
+        y_min, y_max = bounds.y_range
+    
+        # Create downward slanting lines from top-right to bottom-left
+        # with some spacing between them
+        num_lines = 10
+        x_step = (x_max - x_min) / num_lines
+        y_step = (y_max - y_min) / num_lines
+    
+        lines = []
+        for i in range(num_lines + 1):
+            x_start = x_min + i * x_step
+            y_start = y_max
+            x_end = x_min
+            y_end = y_min + i * y_step
+            lines.append([(x_start, y_start), (x_end, y_end)])
+    
+        super().__init__(lines)
