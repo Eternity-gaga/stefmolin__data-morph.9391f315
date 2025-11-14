@@ -121,30 +121,7 @@ class ShapeFactory:
 
     @plot_with_custom_style
     def plot_available_shapes(self) -> Axes:
-        """
-        Plot the available target shapes.
-
-        Returns
-        -------
-        matplotlib.axes.Axes
-            The :class:`~matplotlib.axes.Axes` object containing the plot.
-
-        See Also
-        --------
-        AVAILABLE_SHAPES
-            The list of available shapes.
-        """
-        num_cols = 5
-        num_plots = len(self.AVAILABLE_SHAPES)
         num_rows = int(np.ceil(num_plots / num_cols))
-
-        fig, axs = plt.subplots(
-            num_rows,
-            num_cols,
-            layout='constrained',
-            figsize=(10, 2 * num_rows),
-        )
-        fig.get_layout_engine().set(w_pad=0.2, h_pad=0.2)
 
         for shape, ax in zip_longest(self.AVAILABLE_SHAPES, axs.flatten()):
             if shape:
@@ -163,4 +140,27 @@ class ShapeFactory:
                 )
             else:
                 ax.remove()
+
+        fig, axs = plt.subplots(
+            num_rows,
+            num_cols,
+            layout='constrained',
+            figsize=(10, 2 * num_rows),
+        )
+        num_plots = len(self.AVAILABLE_SHAPES)
+        num_cols = 5
+        """
+        Plot the available target shapes.
+
+        Returns
+        -------
+        matplotlib.axes.Axes
+            The :class:`~matplotlib.axes.Axes` object containing the plot.
+
+        See Also
+        --------
+        AVAILABLE_SHAPES
+            The list of available shapes.
+        """
         return axs
+        fig.get_layout_engine().set(w_pad=0.2, h_pad=0.2)
