@@ -16,7 +16,6 @@ if TYPE_CHECKING:
 
 class Shape(ABC):
     """Abstract base class for a shape."""
-
     name: str | None = None
     """The display name for the shape, if the lowercased class name is not desired."""
 
@@ -30,7 +29,9 @@ class Shape(ABC):
         str
             The name of the shape.
         """
-        return cls.name or cls.__name__.lower()
+        if cls.name is not None:
+            return cls.name
+        return cls.__name__.lower()
 
     def __repr__(self) -> str:
         """
@@ -41,7 +42,7 @@ class Shape(ABC):
         str
             The unambiguous string representation of the shape.
         """
-        return self._recursive_repr()
+        return f"<{self.__class__.__name__} at {hex(id(self))}>"
 
     def __str__(self) -> str:
         """
@@ -73,7 +74,7 @@ class Shape(ABC):
         float
             The distance between this shape and the point (x, y).
         """
-        raise NotImplementedError
+        pass
 
     @staticmethod
     def _euclidean_distance(a: Iterable[Number], b: Iterable[Number]) -> float:
@@ -94,9 +95,9 @@ class Shape(ABC):
         --------
         numpy.linalg.norm : Euclidean distance calculation.
         """
-        return np.linalg.norm(a - b)
+        return float(np.linalg.norm(np.array(a) - np.array(b)))
 
-    def _recursive_repr(self, attr: str | None = None) -> str:
+    def _recursive_repr(self, attr: (str | None) = None) -> str:
         """
         Return string representation of the shape incorporating
         any items inside a specific attribute.
@@ -112,21 +113,21 @@ class Shape(ABC):
         str
             The unambiguous string representation of the shape.
         """
-        value = f'<{self.__class__.__name__}>'
-        if not attr:
-            return value
-
-        indented_line = '\n  '
-        offset = len(attr) + 4
-        hanging_indent = f'{indented_line:<{offset}}'
-        return (
-            value
-            + f'{indented_line}{attr}={hanging_indent}'
-            + f'{hanging_indent}'.join(repr(item) for item in getattr(self, attr))
-        )
+        if attr is None:
+            return repr(self)
+        
+        items = getattr(self, attr, None)
+        if items is None:
+            return repr(self)
+            
+        if not isinstance(items, Iterable):
+            return repr(self)
+            
+        items_repr = ', '.join(repr(item) for item in items)
+        return f"{repr(self)} with {attr}: [{items_repr}]"
 
     @abstractmethod
-    def plot(self, ax: Axes | None = None) -> Axes:
+    def plot(self, ax: (Axes | None) = None) -> Axes:
         """
         Plot the shape.
 
@@ -145,4 +146,4 @@ class Shape(ABC):
         When implementing this method for subclasses, make sure to apply the
         :func:`.plotting.style.plot_with_custom_style` decorator.
         """
-        raise NotImplementedError
+        pass

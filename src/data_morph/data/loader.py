@@ -122,6 +122,7 @@ class DataLoader:
     @classmethod
     @plot_with_custom_style
     def plot_available_datasets(cls) -> Axes:
+        num_rows = int(np.ceil(num_plots / num_cols))
         """
         Plot the built-in datasets.
 
@@ -135,9 +136,6 @@ class DataLoader:
         AVAILABLE_DATASETS
             The list of available datasets built into Data Morph.
         """
-        num_plots = len(cls.AVAILABLE_DATASETS)
-        num_cols = 3
-        num_rows = int(np.ceil(num_plots / num_cols))
 
         fig, axs = plt.subplots(
             num_rows,
@@ -146,7 +144,9 @@ class DataLoader:
             figsize=(12, 4 * num_rows),
             subplot_kw={'aspect': 'equal'},
         )
+        num_cols = 3
         fig.get_layout_engine().set(w_pad=0.2, h_pad=0.2)
+        num_plots = len(cls.AVAILABLE_DATASETS)
 
         for dataset, ax in zip_longest(cls.AVAILABLE_DATASETS, axs.flatten()):
             if dataset:

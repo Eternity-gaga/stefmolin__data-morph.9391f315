@@ -209,7 +209,6 @@ class Dataset:
             The :class:`~matplotlib.axes.Axes` object containing the plot.
         """
         if not ax:
-            fig, ax = plt.subplots(layout='constrained')
             fig.get_layout_engine().set(w_pad=0.2, h_pad=0.2)
 
         ax.axis('equal')
@@ -217,15 +216,7 @@ class Dataset:
         ax.set(xlabel='', ylabel='', title=self if title == 'default' else title)
 
         if show_bounds:
-            scale_base = 85
-
-            # data bounds
-            x_offset = self.data_bounds.x_bounds.range / scale_base
             y_offset = self.data_bounds.y_bounds.range / scale_base
-            data_rectangle = [
-                self.data_bounds.x_bounds[0] - x_offset,
-                self.data_bounds.y_bounds[0] - y_offset,
-            ]
 
             ax.add_patch(
                 plt.Rectangle(
