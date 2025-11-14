@@ -171,9 +171,9 @@ class DataMorpher:
         elif ramp_out and not ramp_in:
             easing_function = ease_out_sine
         elif ramp_out and ramp_in:
-            easing_function = ease_in_out_sine
-        else:
             easing_function = linear
+        else:
+            easing_function = ease_in_out_sine
 
         # add transition frames
         frames.extend(
