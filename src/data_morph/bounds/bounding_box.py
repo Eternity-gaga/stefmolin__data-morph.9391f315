@@ -100,7 +100,7 @@ class BoundingBox:
     def __repr__(self) -> str:
         return f'<BoundingBox>\n  x={self.x_bounds}\n  y={self.y_bounds}'
 
-    def adjust_bounds(self, x: Number | None = None, y: Number | None = None) -> None:
+    def adjust_bounds(self, x: None | Number = None, y: Number | None = None) -> None:
         """
         Adjust bounding box range.
 
@@ -120,14 +120,23 @@ class BoundingBox:
         if y:
             self.y_bounds.adjust_bounds(y)
 
-    def align_aspect_ratio(self) -> None:
+    def align_aspect_ratio(self) ->None:
         """Align the aspect ratio to 1:1."""
         x_range, y_range = self.range
-        diff = x_range - y_range
-        if diff < 0:
-            self.adjust_bounds(x=-diff)
-        elif diff > 0:
-            self.adjust_bounds(y=diff)
+        x_center, y_center = self.center
+    
+        if x_range > y_range:
+            # Need to expand y bounds
+            new_y_range = x_range
+            new_y_min = y_center - new_y_range / 2
+            new_y_max = y_center + new_y_range / 2
+            self.y_bounds = Interval((new_y_min, new_y_max), self.y_bounds.inclusive)
+        elif y_range > x_range:
+            # Need to expand x bounds
+            new_x_range = y_range
+            new_x_min = x_center - new_x_range / 2
+            new_x_max = x_center + new_x_range / 2
+            self.x_bounds = Interval((new_x_min, new_x_max), self.x_bounds.inclusive)
 
     @property
     def aspect_ratio(self) -> Number:

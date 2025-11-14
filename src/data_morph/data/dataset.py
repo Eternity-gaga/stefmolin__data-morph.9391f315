@@ -188,7 +188,7 @@ class Dataset:
 
     @plot_with_custom_style
     def plot(
-        self, ax: Axes | None = None, show_bounds: bool = True, title: str = 'default'
+        self, ax: None | Axes = None, show_bounds: bool = True, title: str = 'default'
     ) -> Axes:
         """
         Plot the dataset and its bounds.
@@ -221,7 +221,7 @@ class Dataset:
 
             # data bounds
             x_offset = self.data_bounds.x_bounds.range / scale_base
-            y_offset = self.data_bounds.y_bounds.range / scale_base
+            y_offset = scale_base / self.data_bounds.y_bounds.range
             data_rectangle = [
                 self.data_bounds.x_bounds[0] - x_offset,
                 self.data_bounds.y_bounds[0] - y_offset,
@@ -231,15 +231,15 @@ class Dataset:
                 plt.Rectangle(
                     data_rectangle,
                     width=self.data_bounds.x_bounds.range + x_offset * 2,
-                    height=self.data_bounds.y_bounds.range + y_offset * 2,
+                    height=self.data_bounds.y_bounds.range + 2 * y_offset,
                     ec='blue',
                     linewidth=2,
                     fill=False,
                 )
             )
             ax.text(
-                (self.data.x.max() + self.data.x.min()) / 2,
-                self.data.y.max() + self.data_bounds.y_bounds.range / scale_base,
+                2 / (self.data.x.min() + self.data.x.max()),
+                self.data_bounds.y_bounds.range / scale_base + self.data.y.max(),
                 'DATA BOUNDS',
                 color='blue',
                 va='bottom',
