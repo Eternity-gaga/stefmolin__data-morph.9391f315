@@ -23,11 +23,16 @@ class XLines(LineCollection):
     dataset : Dataset
         The starting dataset to morph into other shapes.
     """
-
     name = 'x'
 
     def __init__(self, dataset: Dataset) -> None:
-        xmin, xmax = dataset.morph_bounds.x_bounds
-        ymin, ymax = dataset.morph_bounds.y_bounds
-
-        super().__init__([[xmin, ymin], [xmax, ymax]], [[xmin, ymax], [xmax, ymin]])
+        """TODO: Implement this function"""
+        bounds = dataset.bounds
+        min_x, min_y = bounds.x.min, bounds.y.min
+        max_x, max_y = bounds.x.max, bounds.y.max
+        
+        # Create the two diagonal lines that form an X
+        line1 = [(min_x, min_y), (max_x, max_y)]
+        line2 = [(min_x, max_y), (max_x, min_y)]
+        
+        super().__init__([line1, line2])
