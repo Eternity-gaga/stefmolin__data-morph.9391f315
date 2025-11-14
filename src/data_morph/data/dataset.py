@@ -88,7 +88,7 @@ class Dataset:
             ]
         )
 
-    def _derive_morphing_bounds(self) -> BoundingBox:
+    def _derive_morphing_bounds(self) ->BoundingBox:
         """
         Derive morphing bounds based on the data.
 
@@ -97,14 +97,16 @@ class Dataset:
         BoundingBox
             The bounds of the morphing process.
         """
-        # TODO: range * 0.2 is still a bit arbitrary (need to take into account density at the edges)
-        # could also make this a parameter to __init__()
-        morph_bounds = self.data_bounds.clone()
-
-        x_offset, y_offset = (offset * 0.2 for offset in self.data_bounds.range)
-
-        morph_bounds.adjust_bounds(x=x_offset, y=y_offset)
-        return morph_bounds
+        bounds = []
+        for dim in self._REQUIRED_COLUMNS:
+            min_val = self.data[dim].min()
+            max_val = self.data[dim].max()
+            range_val = max_val - min_val
+            # Expand bounds by 10% in each direction
+            expanded_min = min_val - range_val * 0.1
+            expanded_max = max_val + range_val * 0.1
+            bounds.append(Interval([expanded_min, expanded_max], inclusive=False))
+        return BoundingBox(*bounds)
 
     def _derive_plotting_bounds(self) -> BoundingBox:
         """
