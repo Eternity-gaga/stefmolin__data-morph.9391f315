@@ -29,21 +29,24 @@ class Spade(PointCollection):
         The starting dataset to morph into other shapes.
     """
 
-    def __init__(self, dataset: Dataset) -> None:
-        x_bounds = dataset.data_bounds.x_bounds
-        x_shift, y_shift = dataset.data_bounds.center
-
-        # upside-down heart
+    def __init__(self, dataset: Dataset) ->None:
+        """TODO: Implement this function"""
+        xmin, xmax, ymin, ymax = dataset.bounds
+        x_shift = (xmax + xmin) / 2
+        y_shift = (ymax + ymin) / 2
+    
+        # Get inverted heart points
         heart_points = self._get_inverted_heart(dataset, y_shift)
-
-        # base of the spade
-        base_x, base_y = self._get_base(x_bounds[1], x_shift, y_shift)
-
-        # combine all points
-        x = np.concatenate((heart_points[:, 0], base_x), axis=0)
-        y = np.concatenate((heart_points[:, 1], base_y), axis=0)
-
-        super().__init__(*np.stack([x, y], axis=1))
+    
+        # Get base points
+        base_x, base_y = self._get_base(xmax, x_shift, y_shift)
+        base_points = np.column_stack((base_x, base_y))
+    
+        # Combine all points
+        all_points = np.vstack((heart_points, base_points))
+    
+        # Initialize parent class with combined points
+        super().__init__(all_points)
 
     @staticmethod
     def _get_inverted_heart(dataset: Dataset, y_shift: Number) -> np.ndarray:
