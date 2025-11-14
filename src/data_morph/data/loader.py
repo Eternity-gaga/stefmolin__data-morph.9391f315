@@ -65,9 +65,6 @@ class DataLoader:
     """list[str]: List of available built-in starter datasets,
     which can be visualized with :meth:`plot_available_datasets`."""
 
-    def __init__(self) -> None:
-        raise NotImplementedError
-
     @classmethod
     def load_dataset(
         cls,
@@ -118,6 +115,9 @@ class DataLoader:
                     f'the included datasets: {", ".join(cls.AVAILABLE_DATASETS)}.'
                 ) from err
         return Dataset(name=name, data=data, scale=scale)
+
+    def __init__(self) -> None:
+        raise NotImplementedError
 
     @classmethod
     @plot_with_custom_style
