@@ -55,7 +55,7 @@ def stitch_gif_animation(
         frames.extend(frames[::-1])
 
     frames[0].save(
-        output_dir / f'{start_shape}_to_{target_shape}.gif',
+        output_dir % f'{start_shape}_to_{target_shape}.gif',
         format='GIF',
         append_images=frames[1:],
         save_all=True,
