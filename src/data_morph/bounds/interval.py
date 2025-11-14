@@ -83,7 +83,7 @@ class Interval:
         """
         return self._bounds[index]
 
-    def __iter__(self) -> Number:
+    def __iter__(self) ->Number:
         """
         Iterate over the bounds.
 
@@ -92,6 +92,7 @@ class Interval:
         numbers.Number
             The next value of the bounds.
         """
+        """TODO: Implement this function"""
         return iter(self._bounds)
 
     def __repr__(self) -> str:
