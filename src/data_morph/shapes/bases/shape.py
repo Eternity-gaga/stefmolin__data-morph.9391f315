@@ -96,7 +96,7 @@ class Shape(ABC):
         """
         return np.linalg.norm(a - b)
 
-    def _recursive_repr(self, attr: str | None = None) -> str:
+    def _recursive_repr(self, attr: (str | None)=None) ->str:
         """
         Return string representation of the shape incorporating
         any items inside a specific attribute.
@@ -112,18 +112,19 @@ class Shape(ABC):
         str
             The unambiguous string representation of the shape.
         """
-        value = f'<{self.__class__.__name__}>'
-        if not attr:
-            return value
-
-        indented_line = '\n  '
-        offset = len(attr) + 4
-        hanging_indent = f'{indented_line:<{offset}}'
-        return (
-            value
-            + f'{indented_line}{attr}={hanging_indent}'
-            + f'{hanging_indent}'.join(repr(item) for item in getattr(self, attr))
-        )
+        """TODO: Implement this function"""
+        class_name = self.__class__.__name__
+        if attr is None:
+            return f"{class_name}()"
+    
+        try:
+            items = getattr(self, attr)
+            if hasattr(items, '__iter__'):
+                items_str = ', '.join(str(item) for item in items)
+                return f"{class_name}({attr}=[{items_str}])"
+            return f"{class_name}({attr}={items})"
+        except AttributeError:
+            return f"{class_name}()"
 
     @abstractmethod
     def plot(self, ax: Axes | None = None) -> Axes:
