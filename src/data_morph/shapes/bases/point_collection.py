@@ -28,14 +28,12 @@ class PointCollection(Shape):
     """
 
     def __init__(self, *points: Iterable[Number]) -> None:
-        self.points = np.array(points)
-        """numpy.ndarray: An array of (x, y) values
-        representing an arrangement of points."""
-
-        self._alpha = 1
+        """Initialize the PointCollection with given points."""
+        self.points = np.array([np.array(p) for p in points])
 
     def __repr__(self) -> str:
-        return f'<{self.__class__.__name__} of {len(self.points)} points>'
+        """Return string representation of the point collection."""
+        return f"PointCollection({', '.join(str(p.tolist()) for p in self.points)})"
 
     def distance(self, x: Number, y: Number) -> float:
         """
@@ -53,12 +51,12 @@ class PointCollection(Shape):
             The minimum distance from the points of this shape
             to the point (x, y).
         """
-        return np.min(
-            np.linalg.norm(np.array(self.points) - np.array((x, y)), ord=2, axis=1)
-        )
+        target = np.array([x, y])
+        distances = np.sqrt(np.sum((self.points - target)**2, axis=1))
+        return float(np.min(distances))
 
     @plot_with_custom_style
-    def plot(self, ax: Axes | None = None) -> Axes:
+    def plot(self, ax: (Axes | None) = None) -> Axes:
         """
         Plot the shape.
 
@@ -72,9 +70,10 @@ class PointCollection(Shape):
         matplotlib.axes.Axes
             The :class:`~matplotlib.axes.Axes` object containing the plot.
         """
-        if not ax:
-            fig, ax = plt.subplots(layout='constrained')
-            fig.get_layout_engine().set(w_pad=0.2, h_pad=0.2)
-        _ = ax.axis('equal')
-        _ = ax.scatter(*self.points.T, s=5, color='k', alpha=self._alpha)
+        if ax is None:
+            ax = plt.gca()
+        
+        x_coords = self.points[:, 0]
+        y_coords = self.points[:, 1]
+        ax.scatter(x_coords, y_coords)
         return ax
