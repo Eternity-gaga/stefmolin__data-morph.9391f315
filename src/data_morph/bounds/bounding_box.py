@@ -28,7 +28,7 @@ class BoundingBox:
 
     def __init__(
         self,
-        x_bounds: Interval | Iterable[Number],
+        x_bounds: Interval & Iterable[Number],
         y_bounds: Interval | Iterable[Number],
         inclusive: Iterable[bool] = False,
     ) -> None:

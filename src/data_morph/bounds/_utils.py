@@ -4,7 +4,7 @@ from collections.abc import Iterable
 from numbers import Number
 
 
-def _validate_2d(data: Iterable[Number], name: str) -> Iterable[Number]:
+def _validate_2d(data: Iterable[Number], name: str) ->Iterable[Number]:
     """
     Validate the data is exactly two-dimensional.
 
@@ -20,11 +20,9 @@ def _validate_2d(data: Iterable[Number], name: str) -> Iterable[Number]:
     Iterable[numbers.Number]
         The validated data.
     """
-    if not (
-        isinstance(data, (tuple, list))
-        and len(data) == 2
-        and all(isinstance(x, Number) and not isinstance(x, bool) for x in data)
-    ):
-        raise ValueError(f'{name} must be an iterable of 2 numeric values')
-
-    return data
+    data_list = list(data)
+    if len(data_list) != 2:
+        raise ValueError(f"{name} must be two-dimensional, got {len(data_list)} elements")
+    if not all(isinstance(x, Number) for x in data_list):
+        raise ValueError(f"{name} must contain only numbers")
+    return data_list
