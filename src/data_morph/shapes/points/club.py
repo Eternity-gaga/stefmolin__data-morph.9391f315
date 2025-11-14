@@ -41,13 +41,8 @@ class Club(PointCollection):
         super().__init__(*np.stack([xs, ys], axis=1))
 
     @staticmethod
-    def _get_arc(
-        r: Number,
-        t: np.ndarray,
-        angle_offset: np.float64,
-        x_offset: Number,
-        y_offset: Number,
-    ) -> tuple[np.ndarray, np.ndarray]:
+    def _get_arc(r: Number, t: np.ndarray, angle_offset: np.float64, x_offset:
+        Number, y_offset: Number) ->tuple[np.ndarray, np.ndarray]:
         """
         Get arc of a circle.
 
@@ -69,8 +64,9 @@ class Club(PointCollection):
         tuple[numpy.ndarray, numpy.ndarray]
             The *x* and *y* coordinates for the arc.
         """
-        x = r * np.cos(t + angle_offset) + x_offset
-        y = r * np.sin(t + angle_offset) + y_offset
+        angles = t + angle_offset
+        x = r * np.cos(angles) + x_offset
+        y = r * np.sin(angles) + y_offset
         return x, y
 
     @classmethod
