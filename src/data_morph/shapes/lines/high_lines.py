@@ -26,15 +26,8 @@ class HighLines(LineCollection):
 
     name = 'high_lines'
 
-    def __init__(self, dataset: Dataset) -> None:
-        x_bounds = dataset.data_bounds.x_bounds
-        y_bounds = dataset.data_bounds.y_bounds
-
-        offset = y_bounds.range / 5
-        lower = y_bounds[0] + offset
-        upper = y_bounds[1] - offset
-
-        super().__init__(
-            [[x_bounds[0], lower], [x_bounds[1], lower]],
-            [[x_bounds[0], upper], [x_bounds[1], upper]],
-        )
+    def __init__(self, dataset: Dataset) ->None:
+        """Initialize the high lines shape from the dataset."""
+        x_coords = [dataset.x.min(), dataset.x.max()]
+        y_coords = [dataset.y.max(), dataset.y.max()]
+        super().__init__([x_coords, y_coords])

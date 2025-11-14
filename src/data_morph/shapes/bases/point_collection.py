@@ -37,7 +37,7 @@ class PointCollection(Shape):
     def __repr__(self) -> str:
         return f'<{self.__class__.__name__} of {len(self.points)} points>'
 
-    def distance(self, x: Number, y: Number) -> float:
+    def distance(self, x: Number, y: Number) ->float:
         """
         Calculate the minimum distance from the points of this shape
         to a point (x, y).
@@ -53,9 +53,11 @@ class PointCollection(Shape):
             The minimum distance from the points of this shape
             to the point (x, y).
         """
-        return np.min(
-            np.linalg.norm(np.array(self.points) - np.array((x, y)), ord=2, axis=1)
-        )
+        """TODO: Implement this function"""
+        if len(self.points) == 0:
+            return float('inf')
+        distances = np.sqrt((self.points[:, 0] - x)**2 + (self.points[:, 1] - y)**2)
+        return float(np.min(distances))
 
     @plot_with_custom_style
     def plot(self, ax: Axes | None = None) -> Axes:
