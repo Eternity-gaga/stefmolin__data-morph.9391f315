@@ -47,7 +47,7 @@ jobs:
       # docs for this action: https://github.com/tj-actions/changed-files
       - name: Get all dataset and shape files that have changed
         id: changed-files-yaml
-        uses: tj-actions/changed-files@4edd678ac3f81e2dc578756871e4d00c19191daf  # v45.0.4
+        uses: tj-actions/changed-files@24d32ffd492484c1d75e0c0b894501ddb9d30d62  # v47.0.0
         with:
           files_yaml: |
             dataset:
