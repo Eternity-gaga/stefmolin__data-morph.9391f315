@@ -46,6 +46,24 @@ class Dataset:
 
     _REQUIRED_COLUMNS = ('x', 'y')
 
+    def _derive_morphing_bounds(self) -> BoundingBox:
+        """
+        Derive morphing bounds based on the data.
+
+        Returns
+        -------
+        BoundingBox
+            The bounds of the morphing process.
+        """
+        # TODO: range * 0.2 is still a bit arbitrary (need to take into account density at the edges)
+        # could also make this a parameter to __init__()
+        morph_bounds = self.data_bounds.clone()
+
+        x_offset, y_offset = (offset * 0.2 for offset in self.data_bounds.range)
+
+        morph_bounds.adjust_bounds(x=x_offset, y=y_offset)
+        return morph_bounds
+
     def __init__(
         self,
         name: str,
@@ -68,61 +86,6 @@ class Dataset:
 
         self.plot_bounds: BoundingBox = self._derive_plotting_bounds()
         """BoundingBox: The bounds to use when plotting the morphed data."""
-
-    def __repr__(self) -> str:
-        return f'<{self.__class__.__name__} name={self.name} scaled={self._scaled}>'
-
-    def _derive_data_bounds(self) -> BoundingBox:
-        """
-        Derive bounds based on the data.
-
-        Returns
-        -------
-        BoundingBox
-            The bounds of the data.
-        """
-        return BoundingBox(
-            *[
-                Interval([self.data[dim].min(), self.data[dim].max()], inclusive=False)
-                for dim in self._REQUIRED_COLUMNS
-            ]
-        )
-
-    def _derive_morphing_bounds(self) -> BoundingBox:
-        """
-        Derive morphing bounds based on the data.
-
-        Returns
-        -------
-        BoundingBox
-            The bounds of the morphing process.
-        """
-        # TODO: range * 0.2 is still a bit arbitrary (need to take into account density at the edges)
-        # could also make this a parameter to __init__()
-        morph_bounds = self.data_bounds.clone()
-
-        x_offset, y_offset = (offset * 0.2 for offset in self.data_bounds.range)
-
-        morph_bounds.adjust_bounds(x=x_offset, y=y_offset)
-        return morph_bounds
-
-    def _derive_plotting_bounds(self) -> BoundingBox:
-        """
-        Derive plotting bounds based on the morphing bounds.
-
-        Returns
-        -------
-        BoundingBox
-            The bounds of the plot.
-        """
-        # TODO: range * 0.2 is still a bit arbitrary (need to take into account density at the edges)
-        # could also make this a parameter to __init__()
-        x_offset, y_offset = (offset * 0.2 for offset in self.data_bounds.range)
-
-        plot_bounds = self.morph_bounds.clone()
-        plot_bounds.adjust_bounds(x=x_offset, y=y_offset)
-        plot_bounds.align_aspect_ratio()
-        return plot_bounds
 
     def _scale_data(self, data: pd.DataFrame, scale: Number) -> pd.DataFrame:
         """
@@ -155,36 +118,24 @@ class Dataset:
         self._scaled = True
         return scaled_data
 
-    def _validate_data(self, data: pd.DataFrame) -> pd.DataFrame:
+    def _derive_data_bounds(self) -> BoundingBox:
         """
-        Validate the data.
-
-        Parameters
-        ----------
-        data : pandas.DataFrame
-            DataFrame for morphing.
+        Derive bounds based on the data.
 
         Returns
         -------
-        pandas.DataFrame
-            DataFrame provided it contains columns x and y.
+        BoundingBox
+            The bounds of the data.
         """
-        required = set(self._REQUIRED_COLUMNS)
-        missing_columns = required.difference(data.columns)
+        return BoundingBox(
+            *[
+                Interval([self.data[dim].min(), self.data[dim].max()], inclusive=False)
+                for dim in self._REQUIRED_COLUMNS
+            ]
+        )
 
-        if missing_columns:
-            case_insensitive_missing = missing_columns.difference(
-                data.columns.str.lower()
-            )
-            if case_insensitive_missing:
-                raise ValueError(
-                    'Columns "x" and "y" are required for datasets. The provided '
-                    'dataset is missing the following column(s): '
-                    f'{", ".join(sorted(missing_columns))}.'
-                )
-            data = data.rename(columns={col.upper(): col for col in missing_columns})
-
-        return data
+    def __repr__(self) -> str:
+        return f'<{self.__class__.__name__} name={self.name} scaled={self._scaled}>'
 
     @plot_with_custom_style
     def plot(
@@ -286,3 +237,52 @@ class Dataset:
 
         ax.autoscale()
         return ax
+
+    def _validate_data(self, data: pd.DataFrame) -> pd.DataFrame:
+        """
+        Validate the data.
+
+        Parameters
+        ----------
+        data : pandas.DataFrame
+            DataFrame for morphing.
+
+        Returns
+        -------
+        pandas.DataFrame
+            DataFrame provided it contains columns x and y.
+        """
+        required = set(self._REQUIRED_COLUMNS)
+        missing_columns = required.difference(data.columns)
+
+        if missing_columns:
+            case_insensitive_missing = missing_columns.difference(
+                data.columns.str.lower()
+            )
+            if case_insensitive_missing:
+                raise ValueError(
+                    'Columns "x" and "y" are required for datasets. The provided '
+                    'dataset is missing the following column(s): '
+                    f'{", ".join(sorted(missing_columns))}.'
+                )
+            data = data.rename(columns={col.upper(): col for col in missing_columns})
+
+        return data
+
+    def _derive_plotting_bounds(self) -> BoundingBox:
+        """
+        Derive plotting bounds based on the morphing bounds.
+
+        Returns
+        -------
+        BoundingBox
+            The bounds of the plot.
+        """
+        # TODO: range * 0.2 is still a bit arbitrary (need to take into account density at the edges)
+        # could also make this a parameter to __init__()
+        x_offset, y_offset = (offset * 0.2 for offset in self.data_bounds.range)
+
+        plot_bounds = self.morph_bounds.clone()
+        plot_bounds.adjust_bounds(x=x_offset, y=y_offset)
+        plot_bounds.align_aspect_ratio()
+        return plot_bounds
