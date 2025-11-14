@@ -26,8 +26,17 @@ class XLines(LineCollection):
 
     name = 'x'
 
-    def __init__(self, dataset: Dataset) -> None:
-        xmin, xmax = dataset.morph_bounds.x_bounds
-        ymin, ymax = dataset.morph_bounds.y_bounds
-
-        super().__init__([[xmin, ymin], [xmax, ymax]], [[xmin, ymax], [xmax, ymin]])
+    def __init__(self, dataset: Dataset) ->None:
+        """TODO: Implement this function"""
+        x_min, x_max = dataset.x.min(), dataset.x.max()
+        y_min, y_max = dataset.y.min(), dataset.y.max()
+        x_center = (x_min + x_max) / 2
+        y_center = (y_min + y_max) / 2
+    
+        # Create two crossing diagonal lines
+        lines = [
+            [(x_min, y_min), (x_max, y_max)],  # bottom-left to top-right
+            [(x_min, y_max), (x_max, y_min)],  # top-left to bottom-right
+        ]
+    
+        super().__init__(lines)
