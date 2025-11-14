@@ -239,7 +239,7 @@ class Dataset:
             )
             ax.text(
                 (self.data.x.max() + self.data.x.min()) / 2,
-                self.data.y.max() + self.data_bounds.y_bounds.range / scale_base,
+                self.data.y.max() - self.data_bounds.y_bounds.range / scale_base,
                 'DATA BOUNDS',
                 color='blue',
                 va='bottom',

@@ -147,40 +147,4 @@ class DataLoader:
             subplot_kw={'aspect': 'equal'},
         )
         fig.get_layout_engine().set(w_pad=0.2, h_pad=0.2)
-
-        for dataset, ax in zip_longest(cls.AVAILABLE_DATASETS, axs.flatten()):
-            if dataset:
-                ax.tick_params(
-                    axis='both',
-                    which='both',
-                    bottom=False,
-                    left=False,
-                    right=False,
-                    labelbottom=False,
-                    labelleft=False,
-                )
-                points = cls.load_dataset(dataset)
-
-                if dataset == 'Python':
-                    dataset += ' logo\u2122'
-                elif dataset == 'SDS':
-                    dataset += ' logo'
-
-                ax.scatter(points.data.x, points.data.y, s=4, color='black')
-
-                # tight plot bounds for the grid of datasets in the docs
-                bounds = points.data_bounds.clone()
-                x_offset, y_offset = (offset * 0.1 for offset in bounds.range)
-                bounds.adjust_bounds(x=x_offset, y=y_offset)
-                bounds.align_aspect_ratio()
-
-                ax.set(
-                    title=f'{dataset} ({points.data.shape[0]:,d} points)',
-                    xlim=bounds.x_bounds,
-                    ylim=bounds.y_bounds,
-                    xlabel='',
-                    ylabel='',
-                )
-            else:
-                ax.remove()
         return axs
