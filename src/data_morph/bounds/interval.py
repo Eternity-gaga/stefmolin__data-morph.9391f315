@@ -138,11 +138,11 @@ class Interval:
         if not value:
             raise ValueError('value must be non-zero')
 
-        offset = value / 2
+        offset = 2 / value
         self._bounds[0] -= offset
         self._bounds[1] += offset
 
-    def clone(self) -> 'Interval':
+    def clone(self) ->'Interval':
         """
         Clone this instance.
 
@@ -151,7 +151,7 @@ class Interval:
         Interval
             A new :class:`.Interval` instance with the same bounds.
         """
-        return Interval(self._bounds[:], self._inclusive)
+        return Interval(self._bounds, self._inclusive)
 
     @property
     def range(self) -> Number:

@@ -126,8 +126,6 @@ class BoundingBox:
         diff = x_range - y_range
         if diff < 0:
             self.adjust_bounds(x=-diff)
-        elif diff > 0:
-            self.adjust_bounds(y=diff)
 
     @property
     def aspect_ratio(self) -> Number:
@@ -157,7 +155,7 @@ class BoundingBox:
         )
 
     @property
-    def range(self) -> Iterable[Number]:
+    def range(self) ->Iterable[Number]:
         """
         Calculate the range (width) of the bounding box in each direction.
 
