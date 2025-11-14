@@ -63,7 +63,7 @@ class DataMorpher:
         *,
         decimals: int,
         in_notebook: bool,
-        output_dir: str | Path | None = None,
+        output_dir: str | None = None,
         write_images: bool = True,
         write_data: bool = False,
         seed: int | None = None,
