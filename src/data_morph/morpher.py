@@ -123,9 +123,8 @@ class DataMorpher:
 
         self._looper = tqdm.tnrange if in_notebook else tqdm.trange
 
-    def _select_frames(
-        self, iterations: int, ramp_in: bool, ramp_out: bool, freeze_for: int
-    ) -> list:
+    def _select_frames(self, iterations: int, ramp_in: bool, ramp_out: bool,
+        freeze_for: int) ->list:
         """
         Identify the frames to capture for the animation.
 
@@ -146,47 +145,41 @@ class DataMorpher:
         list
             The list of frame numbers to include in the animation.
         """
-        if (
-            isinstance(iterations, bool)
-            or not isinstance(iterations, int)
-            or iterations <= 0
-        ):
-            raise ValueError('iterations must be a positive integer.')
-
-        if (
-            isinstance(freeze_for, bool)
-            or not isinstance(freeze_for, int)
-            or freeze_for < 0
-            or freeze_for > 50
-        ):
-            raise ValueError(
-                'freeze_for must be a non-negative integer less than or equal to 50.'
-            )
-
-        # freeze initial frame
-        frames = [0] * freeze_for
-
-        if ramp_in and not ramp_out:
-            easing_function = ease_in_sine
-        elif ramp_out and not ramp_in:
-            easing_function = ease_out_sine
-        elif ramp_out and ramp_in:
-            easing_function = ease_in_out_sine
+        # Calculate available frames for the morphing process (excluding freeze frames)
+        available_frames = self.num_frames - 2 * freeze_for
+        if available_frames <= 0:
+            return []
+    
+        # Generate frame positions based on ramp_in and ramp_out
+        if ramp_in and ramp_out:
+            # Use sine easing for both in and out
+            positions = [ease_in_out_sine(x / (available_frames - 1)) 
+                        for x in range(available_frames)]
+        elif ramp_in:
+            # Use ease-in sine
+            positions = [ease_in_sine(x / (available_frames - 1)) 
+                        for x in range(available_frames)]
+        elif ramp_out:
+            # Use ease-out sine
+            positions = [ease_out_sine(x / (available_frames - 1)) 
+                        for x in range(available_frames)]
         else:
-            easing_function = linear
-
-        # add transition frames
-        frames.extend(
-            [
-                int(round(easing_function(x) * iterations))
-                for x in np.arange(0, 1, 1 / (self.num_frames - freeze_for // 2))
-            ]
-        )
-
-        # freeze final frame
-        frames.extend([iterations] * freeze_for)
-
-        return frames
+            # Linear distribution
+            positions = [linear(x / (available_frames - 1)) 
+                        for x in range(available_frames)]
+    
+        # Scale positions to iteration numbers
+        frame_numbers = [int(pos * (iterations - 1)) for pos in positions]
+    
+        # Remove duplicates while preserving order
+        unique_frames = []
+        seen = set()
+        for frame in frame_numbers:
+            if frame not in seen:
+                seen.add(frame)
+                unique_frames.append(frame)
+    
+        return unique_frames
 
     def _record_frames(
         self,
