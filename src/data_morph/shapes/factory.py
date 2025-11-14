@@ -97,7 +97,7 @@ class ShapeFactory:
     def __init__(self, dataset: Dataset) -> None:
         self._dataset: Dataset = dataset
 
-    def generate_shape(self, shape: str, **kwargs: Number) -> Shape:
+    def generate_shape(self, shape: str, **kwargs: Number) ->Shape:
         """
         Generate the shape object based on the dataset.
 
@@ -114,10 +114,8 @@ class ShapeFactory:
         Shape
             An shape object of the requested type.
         """
-        try:
-            return self._SHAPE_MAPPING[shape](self._dataset, **kwargs)
-        except KeyError as err:
-            raise ValueError(f'No such shape as {shape}.') from err
+        shape_cls = self._SHAPE_MAPPING[shape]
+        return shape_cls(self._dataset, **kwargs)
 
     @plot_with_custom_style
     def plot_available_shapes(self) -> Axes:
